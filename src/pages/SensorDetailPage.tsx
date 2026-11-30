@@ -1,10 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getSensorBySlug, sensors } from '../data/sensors'
 import { WiringDiagram } from '../components/sensors/WiringDiagram'
 import { CodeBlock } from '../components/sensors/CodeBlock'
 import { SensorIcon } from '../components/icons/SensorIcon'
 import { useProgress } from '../hooks/useProgress'
+import { equipment } from '../data/labtrack/equipment'
+import { getZone } from '../data/labtrack/zones'
+import { getPerson } from '../data/labtrack/people'
+import { formatDate, formatDateTime } from '../data/labtrack/i18n'
+import { deriveLoans, lastSightings, loadEvents, openLoanFor } from '../lib/labtrack'
 
 export function SensorDetailPage() {
   const { slug } = useParams()
@@ -14,6 +19,16 @@ export function SensorDetailPage() {
   useEffect(() => {
     if (sensor) markSensorViewed(sensor.slug)
   }, [sensor, markSensorViewed])
+
+  const labItems = useMemo(() => {
+    if (!sensor) return []
+    const items = equipment.filter((e) => e.sensorSlug === sensor.slug)
+    if (items.length === 0) return []
+    const events = loadEvents()
+    const seen = lastSightings(events)
+    const loans = deriveLoans(events)
+    return items.map((item) => ({ item, seen: seen.get(item.id), loan: openLoanFor(loans, item.id) }))
+  }, [sensor])
 
   if (!sensor) {
     return (
@@ -187,6 +202,30 @@ export function SensorDetailPage() {
               </div>
             </div>
           </section>
+
+          {labItems.length > 0 && (
+            <section className="panel">
+              <h2>Ku ndodhet në laborator?</h2>
+              <ul className="list-check">
+                {labItems.map(({ item, seen, loan }) => {
+                  const zone = seen ? getZone(seen.zoneId) : undefined
+                  return (
+                    <li key={item.id}>
+                      <Link to={`/labtrack/item/${item.id}`}>{item.name.sq}</Link>
+                      <br />
+                      <span className="muted">
+                        {zone && seen
+                          ? `Parë së fundi: ${zone.code}, ${formatDateTime('sq', seen.at)}`
+                          : 'Ende pa u skanuar'}
+                        {loan?.status === 'active' &&
+                          ` · Huazuar te ${getPerson(loan.studentId)?.name ?? '?'} deri ${formatDate('sq', loan.dueDate)}`}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
 
           {related.length > 0 && (
             <section className="panel">

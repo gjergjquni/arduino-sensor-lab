@@ -1,0 +1,142 @@
+import type { Bilingual, Equipment } from '../../types/labtrack'
+
+const same = (s: string): Bilingual => ({ sq: s, en: s })
+
+const sensorCat: Bilingual = { sq: 'Sensorë', en: 'Sensors' }
+const boardCat: Bilingual = { sq: 'Mikrokontrollerë', en: 'Microcontrollers' }
+
+/**
+ * Kit sensors are real items from the 37 Sensor Kit. Everything marked
+ * `placeholder: true` stands in for inventory we have not listed yet.
+ * Tag IDs starting with `PH-` are placeholders until real tags are scanned.
+ */
+export const equipment: Equipment[] = [
+  {
+    id: 'eq-ky023',
+    name: same('KY-023 Joystick'),
+    category: sensorCat,
+    tagUid: 'PH-0001',
+    homeZoneId: 'U1',
+    sensorSlug: 'ky-023-joystick',
+    placeholder: false,
+  },
+  {
+    id: 'eq-ky015',
+    name: same('KY-015 DHT11'),
+    category: sensorCat,
+    tagUid: 'PH-0002',
+    homeZoneId: 'U1',
+    sensorSlug: 'ky-015-temp-and-humidity-dht11',
+    placeholder: false,
+  },
+  {
+    id: 'eq-ky018',
+    name: same('KY-018 Photoresistor'),
+    category: sensorCat,
+    tagUid: 'PH-0003',
+    homeZoneId: 'U1',
+    sensorSlug: 'ky-018-photoresistor',
+    placeholder: false,
+  },
+  {
+    id: 'eq-ky040',
+    name: same('KY-040 Rotary Encoder'),
+    category: sensorCat,
+    tagUid: 'PH-0004',
+    homeZoneId: 'U2',
+    sensorSlug: 'ky-040-rotary-encoder',
+    placeholder: false,
+  },
+  {
+    id: 'eq-ky022',
+    name: same('KY-022 IR Receiver'),
+    category: sensorCat,
+    tagUid: 'PH-0005',
+    homeZoneId: 'U2',
+    sensorSlug: 'ky-022-ir-receiver',
+    placeholder: false,
+  },
+  {
+    id: 'eq-ky012',
+    name: same('KY-012 Active Buzzer'),
+    category: sensorCat,
+    tagUid: 'PH-0006',
+    homeZoneId: 'U2',
+    sensorSlug: 'ky-012-buzzer-aktiv',
+    placeholder: false,
+  },
+  {
+    id: 'eq-ky019',
+    name: same('KY-019 Relay'),
+    category: sensorCat,
+    tagUid: 'PH-0007',
+    homeZoneId: 'U3',
+    sensorSlug: 'ky-019-relay',
+    placeholder: false,
+  },
+  {
+    id: 'eq-ky001',
+    name: same('KY-001 DS18B20'),
+    category: sensorCat,
+    tagUid: 'PH-0008',
+    homeZoneId: 'U3',
+    sensorSlug: 'ky-001-ds18b20-temp',
+    placeholder: false,
+  },
+  {
+    id: 'eq-uno-1',
+    name: same('Arduino Uno #1'),
+    category: boardCat,
+    tagUid: 'PH-0009',
+    homeZoneId: 'W1',
+    placeholder: false,
+  },
+  {
+    id: 'eq-uno-2',
+    name: same('Arduino Uno #2'),
+    category: boardCat,
+    tagUid: 'PH-0010',
+    homeZoneId: 'L1',
+    placeholder: false,
+  },
+  {
+    id: 'eq-tablet-1',
+    name: { sq: 'Tablet #1', en: 'Tablet #1' },
+    category: { sq: 'Pajisje mobile', en: 'Mobile devices' },
+    tagUid: 'PH-0011',
+    homeZoneId: 'U4',
+    placeholder: true,
+  },
+  {
+    id: 'eq-tablet-2',
+    name: { sq: 'Tablet #2', en: 'Tablet #2' },
+    category: { sq: 'Pajisje mobile', en: 'Mobile devices' },
+    tagUid: 'PH-0012',
+    homeZoneId: 'U4',
+    placeholder: true,
+  },
+  {
+    id: 'eq-robot-1',
+    name: { sq: 'Kit robotik', en: 'Robotics kit' },
+    category: { sq: 'Robotikë', en: 'Robotics' },
+    tagUid: 'PH-0013',
+    homeZoneId: 'L2',
+    placeholder: true,
+  },
+  {
+    id: 'eq-cables-1',
+    name: { sq: 'Set kabllosh USB', en: 'USB cable set' },
+    category: { sq: 'Kabllo', en: 'Cables' },
+    tagUid: 'PH-0014',
+    homeZoneId: 'L1',
+    placeholder: true,
+  },
+]
+
+export function getEquipment(id: string): Equipment | undefined {
+  return equipment.find((e) => e.id === id)
+}
+
+export function isPlaceholderTag(uid: string): boolean {
+  return uid.startsWith('PH-')
+}

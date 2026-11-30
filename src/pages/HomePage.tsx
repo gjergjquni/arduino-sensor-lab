@@ -119,6 +119,30 @@ export function HomePage() {
 
       <section className="section">
         <div className="container">
+          <div className="panel lt-promo">
+            <div>
+              <p className="eyebrow">Projekti IoT · RFID</p>
+              <h2>LabTrack: ku është pajisja dhe kush e ka</h2>
+              <p className="muted" style={{ maxWidth: 560 }}>
+                Çdo pajisje e laboratorit ka një etiketë RFID. Lexuesi RC522 në Arduino Uno regjistron
+                zonën ku u identifikua, profesoresha regjistron huazimet me afat kthimi, dhe sistemi
+                evidenton pajisjet e pakthyera në kohë.
+              </p>
+            </div>
+            <div className="hero-actions" style={{ marginTop: 0 }}>
+              <Link className="btn btn-primary" to="/labtrack">
+                Hap hartën
+              </Link>
+              <Link className="btn btn-secondary" to="/labtrack/admin">
+                Paneli i profesoreshës
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
           <div className="section-head">
             <div>
               <p className="eyebrow">IoT në 30 sekonda</p>

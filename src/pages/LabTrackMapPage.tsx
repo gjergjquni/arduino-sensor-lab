@@ -1,0 +1,161 @@
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useLabTrack } from '../hooks/useLabTrack'
+import { LabMap } from '../components/labtrack/LabMap'
+import { ScanPanel } from '../components/labtrack/ScanPanel'
+import { ItemStatusBadge } from '../components/labtrack/ItemStatusBadge'
+import { PlaceholderBadge } from '../components/labtrack/PlaceholderBadge'
+import { getZone } from '../data/labtrack/zones'
+import { getEquipment } from '../data/labtrack/equipment'
+import { formatDate, formatDateTime, pick } from '../data/labtrack/i18n'
+import type { Equipment } from '../types/labtrack'
+
+export function LabTrackMapPage() {
+  const { t, lang, role, studentId, tags, sightings, loans } = useLabTrack()
+  const [query, setQuery] = useState('')
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null)
+
+  const items = useMemo(() => [...tags.values()], [tags])
+
+  const counts = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const s of sightings.values()) m.set(s.zoneId, (m.get(s.zoneId) ?? 0) + 1)
+    return m
+  }, [sightings])
+
+  const overdueZoneIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const loan of loans) {
+      if (!loan.overdue) continue
+      const item = getEquipment(loan.equipmentId)
+      if (item) ids.add(item.homeZoneId)
+    }
+    return ids
+  }, [loans])
+
+  const q = query.trim().toLowerCase()
+  const matches = useMemo(() => {
+    if (!q) return []
+    return items.filter((e) =>
+      [e.name.sq, e.name.en, e.category.sq, e.category.en, e.tagUid]
+        .join(' ')
+        .toLowerCase()
+        .includes(q),
+    )
+  }, [items, q])
+
+  const matchZoneIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const e of matches) {
+      const zoneId = sightings.get(e.id)?.zoneId
+      if (zoneId) ids.add(zoneId)
+    }
+    return ids
+  }, [matches, sightings])
+
+  const zone = selectedZoneId ? getZone(selectedZoneId) : undefined
+  const zoneItems = zone ? items.filter((e) => sightings.get(e.id)?.zoneId === zone.id) : []
+  const myLoans = role === 'student' ? loans.filter((l) => l.studentId === studentId && l.status !== 'returned') : []
+
+  const list: Equipment[] = q ? matches : zoneItems
+
+  return (
+    <div className="container lt-page">
+      <div className="lt-grid">
+        <div>
+          <section className="panel">
+            <div className="lt-head">
+              <h1 style={{ fontSize: '1.5rem', margin: 0 }}>{t('map_heading')}</h1>
+              <input
+                className="search-input lt-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('search_placeholder')}
+                aria-label={t('search_placeholder')}
+              />
+            </div>
+            <LabMap
+              selectedZoneId={selectedZoneId}
+              onSelect={(id) => {
+                setSelectedZoneId(id)
+                setQuery('')
+              }}
+              counts={counts}
+              matchZoneIds={matchZoneIds}
+              overdueZoneIds={overdueZoneIds}
+            />
+          </section>
+
+          <section className="panel">
+            <h2>
+              {q ? t('results') : zone ? `${zone.code} · ${pick(lang, zone.name)}` : t('results')}
+            </h2>
+            {!q && !zone && <p className="muted">{t('select_zone_hint')}</p>}
+            {q && list.length === 0 && <p className="muted">{t('no_results')}</p>}
+            {!q && zone && list.length === 0 && <p className="muted">{t('zone_empty')}</p>}
+            {list.length > 0 && (
+              <ul className="lt-items">
+                {list.map((item) => {
+                  const seen = sightings.get(item.id)
+                  const seenZone = seen ? getZone(seen.zoneId) : undefined
+                  return (
+                    <li key={item.id}>
+                      <div>
+                        <Link to={`/labtrack/item/${item.id}`} className="lt-item-name">
+                          {pick(lang, item.name)}
+                        </Link>{' '}
+                        {item.placeholder && <PlaceholderBadge />}
+                        <p className="muted" style={{ margin: 0 }}>
+                          {pick(lang, item.category)} · {t('last_seen')}:{' '}
+                          {seen && seenZone
+                            ? `${seenZone.code}, ${formatDateTime(lang, seen.at)}`
+                            : t('never_seen')}
+                        </p>
+                      </div>
+                      <ItemStatusBadge equipmentId={item.id} />
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside>
+          {role === 'student' && (
+            <section className="panel">
+              <h2>{t('my_loans')}</h2>
+              {myLoans.length === 0 ? (
+                <p className="muted" style={{ margin: 0 }}>
+                  {t('my_loans_empty')}
+                </p>
+              ) : (
+                <ul className="lt-items">
+                  {myLoans.map((loan) => {
+                    const item = getEquipment(loan.equipmentId)
+                    return (
+                      <li key={loan.id}>
+                        <div>
+                          <Link to={`/labtrack/item/${loan.equipmentId}`} className="lt-item-name">
+                            {item ? pick(lang, item.name) : loan.equipmentId}
+                          </Link>
+                          <p className={loan.overdue ? 'lt-late-text' : 'muted'} style={{ margin: 0 }}>
+                            {t('due')}: {formatDate(lang, loan.dueDate)}
+                            {loan.overdue && ` · ${t('status_overdue')}`}
+                          </p>
+                        </div>
+                        <ItemStatusBadge equipmentId={loan.equipmentId} />
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </section>
+          )}
+          <ScanPanel />
+        </aside>
+      </div>
+    </div>
+  )
+}

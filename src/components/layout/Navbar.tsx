@@ -8,6 +8,7 @@ const links = [
   { to: '/learn', label: 'Mëso' },
   { to: '/projects', label: 'Projekte' },
   { to: '/learn/quiz', label: 'Quiz' },
+  { to: '/labtrack', label: 'LabTrack' },
   { to: '/creators', label: 'Krijuesit' },
 ]
 

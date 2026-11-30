@@ -56,3 +56,32 @@ python scripts/refetch-bad-images.py
 - `/learn` - IoT & Arduino
 - `/learn/quiz` & `/learn/flashcards` - vlerësim interaktiv
 - `/projects` - mini-projekte të sugjeruara
+- `/labtrack` - harta e laboratorit (LabTrack)
+- `/labtrack/admin` - paneli i profesoreshës
+- `/labtrack/audit` - kontrolli i një kabineti
+- `/labtrack/item/:id` - historiku i një pajisjeje
+
+## LabTrack (Projekti IoT · RFID)
+
+Sistemi për menaxhimin, gjurmimin dhe huazimin e pajisjeve të laboratorit përmes RFID. Ndërfaqja ka gjuhë shqip dhe anglisht (ndërruesi SQ / EN).
+
+- **Regjistri i skanimeve** është burimi i vetëm i të dhënave (`localStorage`, çelësi `asl-labtrack-v1`). Vendi i fundit, huazuesi dhe vonesat llogariten nga ai (`src/lib/labtrack.ts`).
+- **Vendi** dhe **huazuesi** janë dy fakte të ndara: pas kthimit, pajisja mbetet "te tavolina" derisa të skanohet në një zonë.
+- **Rifillo demon** kthen të dhënat fillestare, me një huazim aktiv dhe një të vonuar.
+
+### Placeholder-at që duhen zëvendësuar
+
+| Çka | Ku |
+|---|---|
+| Fotoja e murit | Vendoseni në `public/labtrack/` dhe vendosni `WALL_PHOTO_URL` te `src/data/labtrack/zones.ts`, pastaj rregulloni pozicionet e zonave |
+| Inventari | `src/data/labtrack/equipment.ts` (`placeholder: true` për pajisjet e pakonfirmuara) |
+| ID-të e etiketave (`PH-…`) | Skanoni etiketën reale, pastaj "Lidh" te inventari në panel |
+| Studentët dhe profesoresha | `src/data/labtrack/people.ts` |
+
+### Lexuesi RFID (Arduino Uno + RC522)
+
+1. Lidhni RC522 sipas komenteve në `firmware/labtrack_reader/labtrack_reader.ino` (rryma nga **3.3V**, jo 5V).
+2. Instaloni librarinë **MFRC522** nga Library Manager dhe ngarkoni sketch-in.
+3. Mbyllni Serial Monitor, hapni LabTrack në **Chrome ose Edge** dhe shtypni "Lidh lexuesin".
+
+Pa lexues, përdorni **Simulimin** në panelin e skanimit. Sketch-i nuk është testuar ende në hardware.
