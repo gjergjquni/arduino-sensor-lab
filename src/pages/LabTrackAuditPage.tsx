@@ -7,8 +7,7 @@ import { pick } from '../data/labtrack/i18n'
 import { auditZone } from '../lib/labtrack'
 
 export function LabTrackAuditPage() {
-  const { t, lang, role, events, zoneId, setZoneId, setMode, auditIds, clearAudit, finishAudit } =
-    useLabTrack()
+  const { t, lang, events, zoneId, setZoneId, setMode, auditIds, clearAudit, finishAudit } = useLabTrack()
   const [saved, setSaved] = useState<string | null>(null)
 
   useEffect(() => {
@@ -19,16 +18,6 @@ export function LabTrackAuditPage() {
   useEffect(() => {
     setSaved(null)
   }, [zoneId])
-
-  if (role !== 'professor') {
-    return (
-      <div className="container lt-page">
-        <div className="panel empty">
-          <p style={{ margin: 0 }}>{t('admin_student_notice')}</p>
-        </div>
-      </div>
-    )
-  }
 
   const zone = zoneId ? getZone(zoneId) : undefined
   const result = zone ? auditZone(events, zone.id, auditIds) : null

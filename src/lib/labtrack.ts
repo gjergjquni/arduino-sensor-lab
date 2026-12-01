@@ -1,24 +1,8 @@
-import type { Equipment, LabEvent, Loan, Sighting } from '../types/labtrack'
+import type { Equipment, LabEvent, Loan, LoanRequest, Sighting, Zone } from '../types/labtrack'
 import { equipment } from '../data/labtrack/equipment'
 import { zones } from '../data/labtrack/zones'
-import { buildSeedEvents } from '../data/labtrack/seed'
 
-const KEY = 'asl-labtrack-v1'
-
-export function loadEvents(): LabEvent[] {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return buildSeedEvents()
-    const parsed = JSON.parse(raw) as LabEvent[]
-    return Array.isArray(parsed) ? parsed : buildSeedEvents()
-  } catch {
-    return buildSeedEvents()
-  }
-}
-
-export function saveEvents(events: LabEvent[]) {
-  localStorage.setItem(KEY, JSON.stringify(events))
-}
+const DAY = 24 * 60 * 60 * 1000
 
 export function newId(prefix: string): string {
   const rand =
@@ -56,6 +40,40 @@ export function currentTag(events: LabEvent[], equipmentId: string): string {
 export function findZoneByTag(uid: string) {
   const key = uid.toUpperCase()
   return zones.find((z) => z.tagUid.toUpperCase() === key)
+}
+
+/**
+ * QR labels carry the item or zone id rather than the RFID UID, so a printed
+ * label stays valid after a real RFID tag is linked.
+ */
+export const qrPayload = {
+  item: (id: string) => `LT-ITEM:${id}`,
+  zone: (id: string) => `LT-ZONE:${id}`,
+}
+
+export type ResolvedCode =
+  | { kind: 'zone'; zone: Zone }
+  | { kind: 'item'; item: Equipment }
+  | { kind: 'unknown'; uid: string }
+
+export function resolveCode(raw: string, tags: Map<string, Equipment>): ResolvedCode {
+  const code = raw.trim()
+  const upper = code.toUpperCase()
+  if (upper.startsWith('LT-ZONE:')) {
+    const id = upper.slice('LT-ZONE:'.length)
+    const zone = zones.find((z) => z.id.toUpperCase() === id)
+    if (zone) return { kind: 'zone', zone }
+  } else if (upper.startsWith('LT-ITEM:')) {
+    const id = code.slice('LT-ITEM:'.length).toLowerCase()
+    const item = [...tags.values()].find((e) => e.id.toLowerCase() === id)
+    if (item) return { kind: 'item', item }
+  } else {
+    const zone = findZoneByTag(upper)
+    if (zone) return { kind: 'zone', zone }
+    const item = tags.get(upper)
+    if (item) return { kind: 'item', item }
+  }
+  return { kind: 'unknown', uid: upper }
 }
 
 /** Last place a scan proved the item was. Independent of who holds it. */
@@ -107,10 +125,63 @@ export function openLoanFor(loans: Loan[], equipmentId: string): Loan | undefine
   return loans.find((l) => l.equipmentId === equipmentId && l.status !== 'returned')
 }
 
+export function deriveRequests(events: LabEvent[]): LoanRequest[] {
+  const requests = new Map<string, LoanRequest>()
+  for (const ev of sortEvents(events)) {
+    if (ev.type === 'loan_requested') {
+      requests.set(ev.requestId, {
+        id: ev.requestId,
+        equipmentId: ev.equipmentId,
+        studentId: ev.studentId,
+        days: ev.days,
+        note: ev.note,
+        createdAt: ev.at,
+        status: 'pending',
+      })
+    } else if (ev.type === 'request_declined') {
+      const req = requests.get(ev.requestId)
+      if (req?.status === 'pending') {
+        req.status = 'declined'
+        req.decidedAt = ev.at
+        req.reason = ev.reason
+      }
+    } else if (ev.type === 'loan_created' && ev.requestId) {
+      const req = requests.get(ev.requestId)
+      if (req?.status === 'pending') {
+        req.status = 'approved'
+        req.decidedAt = ev.at
+        req.loanId = ev.loanId
+      }
+    }
+  }
+  return [...requests.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
+
 export function eventsForItem(events: LabEvent[], equipmentId: string): LabEvent[] {
   return sortEvents(events)
-    .filter((ev) => ev.equipmentId === equipmentId)
+    .filter((ev) => 'equipmentId' in ev && ev.equipmentId === equipmentId)
     .reverse()
+}
+
+export function dueDateIn(days: number, from = Date.now()): string {
+  const due = new Date(from + Math.max(1, days) * DAY)
+  due.setHours(17, 0, 0, 0)
+  return due.toISOString()
+}
+
+function startOfDay(iso: string | number): number {
+  const d = new Date(iso)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+}
+
+/** Calendar days between the due date and today (or the return date). */
+export function daysLate(loan: Loan, now = Date.now()): number {
+  const end = loan.returnedAt ? startOfDay(loan.returnedAt) : startOfDay(now)
+  return Math.max(0, Math.round((end - startOfDay(loan.dueDate)) / DAY))
+}
+
+export function returnedLate(loan: Loan): boolean {
+  return !!loan.returnedAt && loan.returnedAt > loan.dueDate
 }
 
 export interface AuditResult {

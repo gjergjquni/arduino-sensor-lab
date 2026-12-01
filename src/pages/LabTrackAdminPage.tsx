@@ -6,40 +6,43 @@ import { ItemStatusBadge } from '../components/labtrack/ItemStatusBadge'
 import { PlaceholderBadge } from '../components/labtrack/PlaceholderBadge'
 import { getZone } from '../data/labtrack/zones'
 import { getEquipment, isPlaceholderTag } from '../data/labtrack/equipment'
-import { getPerson, students } from '../data/labtrack/people'
 import { formatDate, formatDateTime, pick } from '../data/labtrack/i18n'
-import { openLoanFor } from '../lib/labtrack'
-
-const DAY = 24 * 60 * 60 * 1000
-
-function startOfDay(d: Date): number {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
-}
+import { daysLate, dueDateIn, openLoanFor } from '../lib/labtrack'
+import { useAuth } from '../hooks/useAuth'
+import { fullName } from '../components/auth/AuthProvider'
 
 export function LabTrackAdminPage() {
-  const { t, lang, role, tags, sightings, loans, createLoan, lastUnknownUid, linkTag } = useLabTrack()
+  const {
+    t,
+    lang,
+    ready,
+    tags,
+    sightings,
+    loans,
+    requests,
+    nameOf,
+    createLoan,
+    approveRequest,
+    declineRequest,
+    initInventory,
+    lastUnknownUid,
+    linkTag,
+  } = useLabTrack()
+  const { students } = useAuth()
   const items = useMemo(() => [...tags.values()], [tags])
   const available = items.filter((e) => !openLoanFor(loans, e.id))
+  const pending = requests.filter((r) => r.status === 'pending')
 
   const [itemId, setItemId] = useState('')
-  const [studentId, setStudentId] = useState(students[0].id)
+  const [studentId, setStudentId] = useState('')
   const [days, setDays] = useState(5)
-
-  if (role !== 'professor') {
-    return (
-      <div className="container lt-page">
-        <div className="panel empty">
-          <p style={{ margin: 0 }}>{t('admin_student_notice')}</p>
-        </div>
-      </div>
-    )
-  }
 
   const openLoans = loans.filter((l) => l.status !== 'returned')
   const overdue = openLoans.filter((l) => l.overdue)
   const onLoan = openLoans.filter((l) => l.status === 'active').length
   const selectedItemId = available.some((e) => e.id === itemId) ? itemId : (available[0]?.id ?? '')
-  const duePreview = new Date(Date.now() + Math.max(1, days) * DAY).toISOString()
+  const selectedStudentId = students.some((s) => s.id === studentId) ? studentId : (students[0]?.id ?? '')
+  const duePreview = dueDateIn(days)
 
   const stats = [
     { label: t('stat_total'), value: items.length },
@@ -59,8 +62,74 @@ export function LabTrackAdminPage() {
         ))}
       </div>
 
+      {ready && sightings.size === 0 && (
+        <section className="panel lt-promo" style={{ marginBottom: '1rem' }}>
+          <div>
+            <h2 style={{ marginBottom: '0.25rem' }}>{t('init_inventory_title')}</h2>
+            <p className="muted" style={{ margin: 0 }}>
+              {t('init_inventory_text')}
+            </p>
+          </div>
+          <button type="button" className="btn btn-primary" onClick={initInventory}>
+            {t('init_inventory_btn')}
+          </button>
+        </section>
+      )}
+
       <div className="lt-grid">
         <div>
+          <section className="panel">
+            <h2>
+              {t('requests_title')} {pending.length > 0 && <span className="lt-count">{pending.length}</span>}
+            </h2>
+            {pending.length === 0 ? (
+              <p className="muted" style={{ margin: 0 }}>
+                {t('requests_empty')}
+              </p>
+            ) : (
+              <ul className="lt-items">
+                {pending.map((req) => {
+                  const busy = !!openLoanFor(loans, req.equipmentId)
+                  return (
+                    <li key={req.id} className="lt-request">
+                      <div>
+                        <Link to={`/labtrack/item/${req.equipmentId}`} className="lt-item-name">
+                          {pick(lang, getEquipment(req.equipmentId)?.name ?? { sq: '?', en: '?' })}
+                        </Link>
+                        <p className="muted" style={{ margin: 0 }}>
+                          {nameOf(req.studentId)} · {t('days_n', { n: req.days })} ·{' '}
+                          {formatDateTime(lang, req.createdAt)}
+                        </p>
+                        {req.note && <p className="lt-note">“{req.note}”</p>}
+                      </div>
+                      <div className="lt-actions">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          disabled={busy}
+                          title={busy ? t('item_busy') : undefined}
+                          onClick={() => approveRequest(req)}
+                        >
+                          {busy ? t('item_busy') : t('approve')}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => {
+                            const reason = window.prompt(t('decline_reason_prompt'))
+                            if (reason !== null) declineRequest(req, reason)
+                          }}
+                        >
+                          {t('decline')}
+                        </button>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+
           <section className="panel">
             <h2>{t('overdue_title')}</h2>
             {overdue.length === 0 ? (
@@ -71,7 +140,7 @@ export function LabTrackAdminPage() {
               <ul className="lt-items">
                 {overdue.map((loan) => {
                   const item = getEquipment(loan.equipmentId)
-                  const late = Math.max(1, Math.round((startOfDay(new Date()) - startOfDay(new Date(loan.dueDate))) / DAY))
+                  const late = Math.max(1, daysLate(loan))
                   return (
                     <li key={loan.id} className="is-late">
                       <div>
@@ -79,7 +148,7 @@ export function LabTrackAdminPage() {
                           {item ? pick(lang, item.name) : loan.equipmentId}
                         </Link>
                         <p className="muted" style={{ margin: 0 }}>
-                          {getPerson(loan.studentId)?.name} · {t('due')}: {formatDate(lang, loan.dueDate)}
+                          {nameOf(loan.studentId)} · {t('due')}: {formatDate(lang, loan.dueDate)}
                         </p>
                       </div>
                       <span className="lt-status lt-status-late">{t('days_late', { n: late })}</span>
@@ -92,16 +161,16 @@ export function LabTrackAdminPage() {
 
           <section className="panel">
             <h2>{t('loan_form_title')}</h2>
-            {available.length === 0 ? (
+            {available.length === 0 || students.length === 0 ? (
               <p className="muted" style={{ margin: 0 }}>
-                {t('no_available')}
+                {students.length === 0 ? t('no_students') : t('no_available')}
               </p>
             ) : (
               <form
                 className="lt-form"
                 onSubmit={(e) => {
                   e.preventDefault()
-                  if (selectedItemId) createLoan(selectedItemId, studentId, days)
+                  if (selectedItemId && selectedStudentId) createLoan(selectedItemId, selectedStudentId, days)
                 }}
               >
                 <label>
@@ -122,12 +191,12 @@ export function LabTrackAdminPage() {
                   <span>{t('field_student')}</span>
                   <select
                     className="select-input"
-                    value={studentId}
+                    value={selectedStudentId}
                     onChange={(e) => setStudentId(e.target.value)}
                   >
                     {students.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name}
+                        {fullName(s)} ({s.email})
                       </option>
                     ))}
                   </select>
@@ -170,7 +239,7 @@ export function LabTrackAdminPage() {
                           {item ? pick(lang, item.name) : loan.equipmentId}
                         </Link>
                         <p className="muted" style={{ margin: 0 }}>
-                          {getPerson(loan.studentId)?.name} · {t('due')}: {formatDate(lang, loan.dueDate)}
+                          {nameOf(loan.studentId)} · {t('due')}: {formatDate(lang, loan.dueDate)}
                         </p>
                       </div>
                       <ItemStatusBadge equipmentId={loan.equipmentId} />

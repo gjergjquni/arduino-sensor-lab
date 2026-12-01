@@ -1,45 +1,72 @@
 import { useState } from 'react'
 import { NavLink, Link } from 'react-router-dom'
 import { useProgress } from '../../hooks/useProgress'
+import { useAuth } from '../../hooks/useAuth'
+import { useI18n } from '../../hooks/useI18n'
+import type { TKey } from '../../data/labtrack/i18n'
+import type { Lang } from '../../types/labtrack'
 
-const links = [
-  { to: '/', label: 'Kryefaqja', end: true },
-  { to: '/sensors', label: 'Sensorët' },
-  { to: '/learn', label: 'Mëso' },
-  { to: '/projects', label: 'Projekte' },
-  { to: '/learn/quiz', label: 'Quiz' },
-  { to: '/labtrack', label: 'LabTrack' },
-  { to: '/creators', label: 'Krijuesit' },
+interface NavItem {
+  to: string
+  label: TKey
+  end?: boolean
+}
+
+const studentLinks: NavItem[] = [
+  { to: '/', label: 'nav_home', end: true },
+  { to: '/labtrack', label: 'nav_map', end: true },
+  { to: '/sensors', label: 'nav_sensors' },
+  { to: '/learn', label: 'nav_learn', end: true },
+  { to: '/projects', label: 'nav_projects' },
+  { to: '/learn/quiz', label: 'nav_quiz' },
+  { to: '/creators', label: 'nav_creators' },
+]
+
+const professorLinks: NavItem[] = [
+  { to: '/labtrack/admin', label: 'nav_dashboard' },
+  { to: '/labtrack', label: 'nav_map', end: true },
+  { to: '/labtrack/audit', label: 'nav_audit' },
+  { to: '/labtrack/reports', label: 'nav_reports' },
+  { to: '/labtrack/labels', label: 'nav_labels' },
+  { to: '/sensors', label: 'nav_sensors' },
+  { to: '/learn', label: 'nav_learn', end: true },
 ]
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const { percent } = useProgress()
+  const { profile, signOut } = useAuth()
+  const { t, lang, setLang } = useI18n()
+  const isProfessor = profile?.role === 'professor'
+  const links = isProfessor ? professorLinks : studentLinks
+  const close = () => setOpen(false)
 
   return (
     <header className="nav">
       <div className="container nav-inner">
-        <Link to="/" className="brand" onClick={() => setOpen(false)}>
+        <Link to="/" className="brand" onClick={close}>
           <span className="brand-mark">
             <img src="/University_of_Prishtina_logo.svg" alt="Universiteti i Prishtinës" />
           </span>
-          <span>
+          <span className="brand-text">
             Arduino Sensor <span style={{ color: 'var(--teal-600)' }}>Lab</span>
           </span>
         </Link>
 
-        <span className="progress-chip" title="Progresi i të nxënit">
-          Progresi {percent}%
-        </span>
+        {!isProfessor && (
+          <span className="progress-chip" title="Progresi i të nxënit">
+            {percent}%
+          </span>
+        )}
 
         <button
           type="button"
           className="nav-toggle"
           aria-expanded={open}
-          aria-label="Hap menynë"
+          aria-label={t('nav_menu')}
           onClick={() => setOpen((v) => !v)}
         >
-          Meny
+          {t('nav_menu')}
         </button>
 
         <nav className={`nav-links ${open ? 'open' : ''}`} aria-label="Navigimi kryesor">
@@ -48,15 +75,44 @@ export function Navbar() {
               key={l.to}
               to={l.to}
               end={l.end}
-              onClick={() => setOpen(false)}
+              onClick={close}
               className={({ isActive }) => (isActive ? 'active' : undefined)}
             >
-              {l.label}
+              {t(l.label)}
             </NavLink>
           ))}
-          <NavLink to="/sensors" className="nav-cta" onClick={() => setOpen(false)}>
-            Eksploro
-          </NavLink>
+
+          <div className="nav-user">
+            <div className="lt-toggle" role="group" aria-label={t('lang_label')}>
+              {(['sq', 'en'] as Lang[]).map((l) => (
+                <button key={l} type="button" className={lang === l ? 'active' : undefined} onClick={() => setLang(l)}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            {profile && (
+              <span className="nav-user-chip" title={profile.email}>
+                <span className="nav-avatar" aria-hidden>
+                  {profile.firstName.charAt(0)}
+                  {profile.lastName.charAt(0)}
+                </span>
+                <span className="nav-user-text">
+                  <strong>{profile.firstName}</strong>
+                  <small>{isProfessor ? t('role_professor') : t('role_student')}</small>
+                </span>
+              </span>
+            )}
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                close()
+                void signOut()
+              }}
+            >
+              {t('sign_out')}
+            </button>
+          </div>
         </nav>
       </div>
     </header>

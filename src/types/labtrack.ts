@@ -33,14 +33,15 @@ export interface Equipment {
   placeholder: boolean
 }
 
-export interface Person {
+export interface Profile {
   id: string
-  name: string
+  email: string
+  firstName: string
+  lastName: string
   role: Role
-  placeholder: boolean
 }
 
-export type ScanSource = 'reader' | 'simulated' | 'manual'
+export type ScanSource = 'reader' | 'camera' | 'simulated' | 'manual'
 
 interface EventBase {
   id: string
@@ -61,6 +62,22 @@ export interface LoanCreatedEvent extends EventBase {
   equipmentId: string
   studentId: string
   dueDate: string
+  requestId?: string
+}
+
+export interface LoanRequestedEvent extends EventBase {
+  type: 'loan_requested'
+  requestId: string
+  equipmentId: string
+  studentId: string
+  days: number
+  note?: string
+}
+
+export interface RequestDeclinedEvent extends EventBase {
+  type: 'request_declined'
+  requestId: string
+  reason?: string
 }
 
 export interface CheckoutScanEvent extends EventBase {
@@ -91,6 +108,23 @@ export type LabEvent =
   | CheckoutScanEvent
   | ReturnScanEvent
   | TagAssignedEvent
+  | LoanRequestedEvent
+  | RequestDeclinedEvent
+
+export type RequestStatus = 'pending' | 'approved' | 'declined'
+
+export interface LoanRequest {
+  id: string
+  equipmentId: string
+  studentId: string
+  days: number
+  note?: string
+  createdAt: string
+  status: RequestStatus
+  decidedAt?: string
+  reason?: string
+  loanId?: string
+}
 
 export type LoanStatus = 'awaiting_scan' | 'active' | 'returned'
 

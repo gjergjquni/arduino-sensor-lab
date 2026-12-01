@@ -4,6 +4,7 @@ import { getZone, zones } from '../../data/labtrack/zones'
 import { pick, type TKey } from '../../data/labtrack/i18n'
 import type { StationMode } from '../../types/labtrack'
 import type { ReaderStatus } from '../../hooks/useRfidReader'
+import { CameraScanner } from './CameraScanner'
 
 const stationModes: { mode: StationMode; label: TKey; help: TKey }[] = [
   { mode: 'zone', label: 'mode_zone', help: 'mode_zone_help' },
@@ -75,6 +76,8 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
           )
         )}
       </div>
+
+      <CameraScanner onCode={(code) => handleScan(code, 'camera')} />
 
       {!auditMode && (
         <div className="chip-filters" style={{ marginBottom: '0.5rem' }}>

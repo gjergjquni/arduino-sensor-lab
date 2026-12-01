@@ -5,6 +5,7 @@ interface SerialPortLike {
   open(options: { baudRate: number }): Promise<void>
   close(): Promise<void>
   readable: ReadableStream<Uint8Array> | null
+  writable: WritableStream<Uint8Array> | null
 }
 
 interface SerialLike {
@@ -22,7 +23,7 @@ function getSerial(): SerialLike | undefined {
 
 /**
  * Reads lines like `UID:04A1B2C3` from the Arduino sketch in
- * `firmware/labtrack_reader` over USB.
+ * `firmware/labtrack_reader` over USB, and can send `ALERT` / `OK` back.
  */
 export function useRfidReader(onUid: (uid: string) => void) {
   const [status, setStatus] = useState<ReaderStatus>(() =>
@@ -30,6 +31,7 @@ export function useRfidReader(onUid: (uid: string) => void) {
   )
   const portRef = useRef<SerialPortLike | null>(null)
   const readerRef = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null)
+  const writerRef = useRef<WritableStreamDefaultWriter<Uint8Array> | null>(null)
   const onUidRef = useRef(onUid)
   const lastRef = useRef<{ uid: string; at: number }>({ uid: '', at: 0 })
 
@@ -45,6 +47,16 @@ export function useRfidReader(onUid: (uid: string) => void) {
     if (lastRef.current.uid === uid && now - lastRef.current.at < REPEAT_WINDOW_MS) return
     lastRef.current = { uid, at: now }
     onUidRef.current(uid)
+  }, [])
+
+  const sendCommand = useCallback(async (command: 'ALERT' | 'OK') => {
+    const writer = writerRef.current
+    if (!writer) return
+    try {
+      await writer.write(new TextEncoder().encode(`${command}\n`))
+    } catch {
+      /* port closed */
+    }
   }, [])
 
   const disconnect = useCallback(async () => {
@@ -75,6 +87,9 @@ export function useRfidReader(onUid: (uid: string) => void) {
     portRef.current = port
     const reader = port.readable.getReader()
     readerRef.current = reader
+    if (port.writable) {
+      writerRef.current = port.writable.getWriter()
+    }
     setStatus('connected')
 
     let failed = false
@@ -95,6 +110,12 @@ export function useRfidReader(onUid: (uid: string) => void) {
     } catch {
       failed = true
     } finally {
+      try {
+        writerRef.current?.releaseLock()
+      } catch {
+        /* already released */
+      }
+      writerRef.current = null
       reader.releaseLock()
       await port.close().catch(() => undefined)
       readerRef.current = null
@@ -109,5 +130,5 @@ export function useRfidReader(onUid: (uid: string) => void) {
     }
   }, [])
 
-  return { status, connect, disconnect }
+  return { status, connect, disconnect, sendCommand }
 }

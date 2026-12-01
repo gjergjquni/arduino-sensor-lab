@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
-import { HomePage } from './pages/HomePage'
 import { SensorsPage } from './pages/SensorsPage'
 import { SensorDetailPage } from './pages/SensorDetailPage'
 import { LearnPage } from './pages/LearnPage'
@@ -15,30 +14,71 @@ import { LabTrackMapPage } from './pages/LabTrackMapPage'
 import { LabTrackAdminPage } from './pages/LabTrackAdminPage'
 import { LabTrackItemPage } from './pages/LabTrackItemPage'
 import { LabTrackAuditPage } from './pages/LabTrackAuditPage'
+import { LabTrackReportsPage } from './pages/LabTrackReportsPage'
+import { LabTrackLabelsPage } from './pages/LabTrackLabelsPage'
+import { I18nProvider } from './components/I18nProvider'
+import { AuthProvider } from './components/auth/AuthProvider'
+import { AuthGate, RequireProfessor, RoleHome } from './components/auth/guards'
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<HomePage />} />
-          <Route path="sensors" element={<SensorsPage />} />
-          <Route path="sensors/:slug" element={<SensorDetailPage />} />
-          <Route path="learn" element={<LearnPage />} />
-          <Route path="learn/quiz" element={<QuizPage />} />
-          <Route path="learn/flashcards" element={<FlashcardsPage />} />
-          <Route path="projects" element={<ProjectsPage />} />
-          <Route path="projects/:id" element={<ProjectDetailPage />} />
-          <Route path="creators" element={<CreatorsPage />} />
-          <Route path="labtrack" element={<LabTrackLayout />}>
-            <Route index element={<LabTrackMapPage />} />
-            <Route path="admin" element={<LabTrackAdminPage />} />
-            <Route path="audit" element={<LabTrackAuditPage />} />
-            <Route path="item/:id" element={<LabTrackItemPage />} />
-          </Route>
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
+      <I18nProvider>
+        <AuthProvider>
+          <Routes>
+            <Route element={<AuthGate />}>
+              <Route element={<Layout />}>
+                <Route index element={<RoleHome />} />
+                <Route path="sensors" element={<SensorsPage />} />
+                <Route path="sensors/:slug" element={<SensorDetailPage />} />
+                <Route path="learn" element={<LearnPage />} />
+                <Route path="learn/quiz" element={<QuizPage />} />
+                <Route path="learn/flashcards" element={<FlashcardsPage />} />
+                <Route path="projects" element={<ProjectsPage />} />
+                <Route path="projects/:id" element={<ProjectDetailPage />} />
+                <Route path="creators" element={<CreatorsPage />} />
+                <Route path="labtrack" element={<LabTrackLayout />}>
+                  <Route index element={<LabTrackMapPage />} />
+                  <Route path="item/:id" element={<LabTrackItemPage />} />
+                  <Route
+                    path="admin"
+                    element={
+                      <RequireProfessor>
+                        <LabTrackAdminPage />
+                      </RequireProfessor>
+                    }
+                  />
+                  <Route
+                    path="audit"
+                    element={
+                      <RequireProfessor>
+                        <LabTrackAuditPage />
+                      </RequireProfessor>
+                    }
+                  />
+                  <Route
+                    path="reports"
+                    element={
+                      <RequireProfessor>
+                        <LabTrackReportsPage />
+                      </RequireProfessor>
+                    }
+                  />
+                  <Route
+                    path="labels"
+                    element={
+                      <RequireProfessor>
+                        <LabTrackLabelsPage />
+                      </RequireProfessor>
+                    }
+                  />
+                </Route>
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Route>
+          </Routes>
+        </AuthProvider>
+      </I18nProvider>
     </BrowserRouter>
   )
 }

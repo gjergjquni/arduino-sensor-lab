@@ -11,7 +11,7 @@ import { formatDate, formatDateTime, pick } from '../data/labtrack/i18n'
 import type { Equipment } from '../types/labtrack'
 
 export function LabTrackMapPage() {
-  const { t, lang, role, studentId, tags, sightings, loans } = useLabTrack()
+  const { t, lang, role, me, tags, sightings, loans } = useLabTrack()
   const [query, setQuery] = useState('')
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null)
 
@@ -55,7 +55,7 @@ export function LabTrackMapPage() {
 
   const zone = selectedZoneId ? getZone(selectedZoneId) : undefined
   const zoneItems = zone ? items.filter((e) => sightings.get(e.id)?.zoneId === zone.id) : []
-  const myLoans = role === 'student' ? loans.filter((l) => l.studentId === studentId && l.status !== 'returned') : []
+  const myLoans = role === 'student' ? loans.filter((l) => l.studentId === me.id && l.status !== 'returned') : []
 
   const list: Equipment[] = q ? matches : zoneItems
 
@@ -151,9 +151,12 @@ export function LabTrackMapPage() {
                   })}
                 </ul>
               )}
+              <Link className="btn btn-primary btn-sm" style={{ marginTop: '0.85rem' }} to="/#request">
+                {t('request_form_title')}
+              </Link>
             </section>
           )}
-          <ScanPanel />
+          {role === 'professor' && <ScanPanel />}
         </aside>
       </div>
     </div>

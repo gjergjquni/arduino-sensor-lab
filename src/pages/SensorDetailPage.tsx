@@ -7,9 +7,9 @@ import { SensorIcon } from '../components/icons/SensorIcon'
 import { useProgress } from '../hooks/useProgress'
 import { equipment } from '../data/labtrack/equipment'
 import { getZone } from '../data/labtrack/zones'
-import { getPerson } from '../data/labtrack/people'
 import { formatDate, formatDateTime } from '../data/labtrack/i18n'
-import { deriveLoans, lastSightings, loadEvents, openLoanFor } from '../lib/labtrack'
+import { openLoanFor } from '../lib/labtrack'
+import { useLabTrack } from '../hooks/useLabTrack'
 
 export function SensorDetailPage() {
   const { slug } = useParams()
@@ -20,15 +20,13 @@ export function SensorDetailPage() {
     if (sensor) markSensorViewed(sensor.slug)
   }, [sensor, markSensorViewed])
 
+  const { sightings, loans, nameOf } = useLabTrack()
   const labItems = useMemo(() => {
     if (!sensor) return []
-    const items = equipment.filter((e) => e.sensorSlug === sensor.slug)
-    if (items.length === 0) return []
-    const events = loadEvents()
-    const seen = lastSightings(events)
-    const loans = deriveLoans(events)
-    return items.map((item) => ({ item, seen: seen.get(item.id), loan: openLoanFor(loans, item.id) }))
-  }, [sensor])
+    return equipment
+      .filter((e) => e.sensorSlug === sensor.slug)
+      .map((item) => ({ item, seen: sightings.get(item.id), loan: openLoanFor(loans, item.id) }))
+  }, [sensor, sightings, loans])
 
   if (!sensor) {
     return (
@@ -218,7 +216,7 @@ export function SensorDetailPage() {
                           ? `Parë së fundi: ${zone.code}, ${formatDateTime('sq', seen.at)}`
                           : 'Ende pa u skanuar'}
                         {loan?.status === 'active' &&
-                          ` · Huazuar te ${getPerson(loan.studentId)?.name ?? '?'} deri ${formatDate('sq', loan.dueDate)}`}
+                          ` · Huazuar te ${nameOf(loan.studentId)} deri ${formatDate('sq', loan.dueDate)}`}
                       </span>
                     </li>
                   )

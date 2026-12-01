@@ -4,20 +4,21 @@ import { ItemStatusBadge } from '../components/labtrack/ItemStatusBadge'
 import { PlaceholderBadge } from '../components/labtrack/PlaceholderBadge'
 import { getZone } from '../data/labtrack/zones'
 import { isPlaceholderTag } from '../data/labtrack/equipment'
-import { getPerson } from '../data/labtrack/people'
 import { formatDate, formatDateTime, pick, type TKey } from '../data/labtrack/i18n'
-import { eventsForItem, openLoanFor } from '../lib/labtrack'
+import { eventsForItem, openLoanFor, returnedLate } from '../lib/labtrack'
 import type { LabEvent, ScanSource } from '../types/labtrack'
 
 const sourceKey: Record<ScanSource, TKey> = {
   reader: 'src_reader',
+  camera: 'src_camera',
   simulated: 'src_simulated',
   manual: 'src_manual',
 }
 
 export function LabTrackItemPage() {
   const { id } = useParams()
-  const { t, lang, tags, sightings, loans, events } = useLabTrack()
+  const { t, lang, tags, sightings, loans, events, role, me, nameOf, requests } = useLabTrack()
+  const isProfessor = role === 'professor'
   const item = [...tags.values()].find((e) => e.id === id)
 
   if (!item) {
@@ -37,19 +38,24 @@ export function LabTrackItemPage() {
   const seenZone = seen ? getZone(seen.zoneId) : undefined
   const homeZone = getZone(item.homeZoneId)
   const loan = openLoanFor(loans, item.id)
-  const holder = loan?.status === 'active' ? getPerson(loan.studentId)?.name : undefined
-  const itemLoans = loans.filter((l) => l.equipmentId === item.id)
+  const holder = loan?.status === 'active' ? nameOf(loan.studentId) : undefined
+  const itemLoans = loans.filter((l) => l.equipmentId === item.id && (isProfessor || l.studentId === me.id))
   const history = eventsForItem(events, item.id)
+  const canRequest =
+    !isProfessor &&
+    !loan &&
+    !requests.some((r) => r.equipmentId === item.id && r.studentId === me.id && r.status === 'pending')
 
   function describe(ev: LabEvent): string {
     switch (ev.type) {
       case 'zone_scan':
         return t('ev_zone_scan', { zone: getZone(ev.zoneId)?.code ?? ev.zoneId })
       case 'loan_created':
-        return t('ev_loan_created', {
-          name: getPerson(ev.studentId)?.name ?? '?',
-          due: formatDate(lang, ev.dueDate),
-        })
+        return t('ev_loan_created', { name: nameOf(ev.studentId), due: formatDate(lang, ev.dueDate) })
+      case 'loan_requested':
+        return t('ev_requested', { name: nameOf(ev.studentId), n: ev.days })
+      case 'request_declined':
+        return t('req_declined')
       case 'checkout_scan':
         return t('ev_checkout', { zone: getZone(ev.zoneId)?.code ?? ev.zoneId })
       case 'return_scan':
@@ -113,13 +119,21 @@ export function LabTrackItemPage() {
               </div>
             </div>
 
-            {item.sensorSlug && (
-              <Link className="btn btn-secondary btn-sm" style={{ marginTop: '1rem' }} to={`/sensors/${item.sensorSlug}`}>
-                {t('open_lesson')}
-              </Link>
-            )}
+            <div className="hero-actions" style={{ marginTop: '1rem' }}>
+              {canRequest && (
+                <Link className="btn btn-primary btn-sm" to={`/?item=${item.id}#request`}>
+                  {t('request_this')}
+                </Link>
+              )}
+              {item.sensorSlug && (
+                <Link className="btn btn-secondary btn-sm" to={`/sensors/${item.sensorSlug}`}>
+                  {t('open_lesson')}
+                </Link>
+              )}
+            </div>
           </section>
 
+          {isProfessor && (
           <section className="panel">
             <h2>{t('timeline')}</h2>
             <ol className="lt-timeline">
@@ -132,6 +146,7 @@ export function LabTrackItemPage() {
               ))}
             </ol>
           </section>
+          )}
         </div>
 
         <aside>
@@ -144,11 +159,11 @@ export function LabTrackItemPage() {
             ) : (
               <ul className="lt-items">
                 {itemLoans.map((l) => {
-                  const returnedLate = !!l.returnedAt && l.returnedAt > l.dueDate
+                  const late = returnedLate(l)
                   return (
                   <li key={l.id}>
                     <div>
-                      <strong>{getPerson(l.studentId)?.name}</strong>
+                      <strong>{nameOf(l.studentId)}</strong>
                       <p className="muted" style={{ margin: 0 }}>
                         {formatDate(lang, l.createdAt)} → {formatDate(lang, l.dueDate)}
                         {l.returnedAt && ` · ${t('returned_on', { date: formatDate(lang, l.returnedAt) })}`}
@@ -156,7 +171,7 @@ export function LabTrackItemPage() {
                     </div>
                     <span
                       className={`lt-status ${
-                        l.overdue || returnedLate
+                        l.overdue || late
                           ? 'lt-status-late'
                           : l.status === 'returned'
                             ? 'lt-status-lab'
@@ -165,7 +180,7 @@ export function LabTrackItemPage() {
                     >
                       {l.overdue
                         ? t('status_overdue')
-                        : returnedLate
+                        : late
                           ? t('loan_returned_late')
                           : t(
                               l.status === 'awaiting_scan'
