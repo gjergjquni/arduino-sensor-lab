@@ -11,7 +11,7 @@ export interface AuthContextValue {
   students: Profile[]
   /** Error from restoring a session, e.g. an email domain that is not allowed. */
   sessionError: AuthErrorCode | null
-  backendMode: 'demo' | 'supabase'
+  backendMode: 'demo' | 'supabase' | 'php'
   nameOf: (id: string) => string | undefined
   /** Reloads the people list, e.g. after a new student registered. */
   refreshProfiles: () => Promise<void>

@@ -14,6 +14,30 @@ npm run dev
 
 Hapni URL-në që shfaq Vite (zakonisht `http://localhost:5173`).
 
+Pa MySQL, aplikacioni niset në **demo mode** (të dhënat në shfletues).
+
+### Backend PHP + MySQL (për ZIP / profesoreshën)
+
+```bash
+# 1) Krijo databazën dhe importo api/database.sql (XAMPP/phpMyAdmin)
+# 2) Kopjo api/config.example.php → api/config.php dhe plotëso kredencialet
+# 3) Në një terminal (nga dosja api/):
+cd api
+php -S 127.0.0.1:8080 router.php
+
+# 4) Në terminal tjetër:
+#    krijo .env.local me:  VITE_BACKEND=php
+npm run dev
+```
+
+Për paketën që i dërgohet profesoreshës:
+
+```bash
+npm run zip
+```
+
+Krijon `arduino-sensor-lab-php.zip` me React e ndërtuar + `api/` + `INSTALLO.md`.
+
 ## Skripte
 
 | Komanda        | Përshkrimi              |

@@ -1,0 +1,16 @@
+RewriteEngine On
+
+# If the request is a real file (e.g. config is blocked below), leave it.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Route everything else through index.php
+RewriteRule ^ index.php [L,QSA]
+
+# Do not serve the real config over HTTP
+<Files "config.php">
+  Require all denied
+</Files>
+<Files "config.example.php">
+  Require all denied
+</Files>

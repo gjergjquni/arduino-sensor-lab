@@ -1,7 +1,12 @@
-import { isSupabaseConfigured } from './config'
+import { resolveBackendMode } from './config'
 import { createDemoBackend } from './demo'
+import { createPhpBackend } from './php'
 import { createSupabaseBackend } from './supabase'
 
-export const backend = isSupabaseConfigured ? createSupabaseBackend() : createDemoBackend()
+const mode = resolveBackendMode()
+
+export const backend =
+  mode === 'php' ? createPhpBackend() : mode === 'supabase' ? createSupabaseBackend() : createDemoBackend()
 
 export { AuthError, type AuthErrorCode, type SignUpInput } from './types'
+export { resolveBackendMode }

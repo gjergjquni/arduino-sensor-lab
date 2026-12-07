@@ -39,7 +39,7 @@ export interface SignUpResult {
 }
 
 export interface Backend {
-  mode: 'demo' | 'supabase'
+  mode: 'demo' | 'supabase' | 'php'
 
   /** Throws AuthError when a session exists but is not allowed (e.g. wrong email domain). */
   getCurrentProfile(): Promise<Profile | null>

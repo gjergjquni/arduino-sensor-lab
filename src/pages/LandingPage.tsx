@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useI18n } from '../hooks/useI18n'
 import { AuthError, type AuthErrorCode } from '../lib/backend'
@@ -35,6 +36,7 @@ function GoogleIcon() {
 export function LandingPage() {
   const { t, lang, setLang } = useI18n()
   const { signIn, signUp, signInWithGoogle, backendMode, sessionError } = useAuth()
+  const [params, setParams] = useSearchParams()
 
   const [tab, setTab] = useState<Tab>('sign_in')
   const [role, setRole] = useState<Role>('student')
@@ -46,6 +48,14 @@ export function LandingPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(sessionError ? t(errorKey[sessionError]) : null)
   const [info, setInfo] = useState<string | null>(null)
+
+  useEffect(() => {
+    const code = params.get('auth_error')
+    if (!code) return
+    setError(t(errorKey[(code as AuthErrorCode) in errorKey ? (code as AuthErrorCode) : 'unknown']))
+    params.delete('auth_error')
+    setParams(params, { replace: true })
+  }, [params, setParams, t])
 
   async function run(action: () => Promise<void>) {
     setBusy(true)
