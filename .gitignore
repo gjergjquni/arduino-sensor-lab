@@ -25,3 +25,5 @@ deploy-zip/
 *.njsproj
 *.sln
 *.sw?
+
+*.tsbuildinfo
