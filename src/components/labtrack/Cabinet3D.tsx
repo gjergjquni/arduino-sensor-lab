@@ -25,10 +25,12 @@ export interface Cabinet3DProps {
 
 // Sizes in metres.
 const CAB_W = 1.6
-const CAB_H = 1.9
-const CAB_D = 0.5
+const CAB_H = 1.05
+const CAB_D = 0.36
 const T = 0.03
-const PLINTH = 0.08
+const PLINTH = 0.02
+/** Height of the cabinet's underside: it hangs on the wall above the tables. */
+const MOUNT_Y = 1.32
 const INNER_TOP = CAB_H - T
 const INNER_BOTTOM = PLINTH + T
 const SHELF_H = (INNER_TOP - INNER_BOTTOM) / 3
@@ -37,7 +39,6 @@ const DOOR_W = CAB_W / 2 - 0.004
 const DOOR_OPEN_ANGLE = 1.6
 
 const TABLE_H = 0.78
-const TABLE_Z = 1.0
 const WALL_Z = -CAB_D / 2 - 0.005
 
 const COLORS = {
@@ -143,13 +144,13 @@ function buildTable(width: number, depth: number, color: string) {
   return { group, top }
 }
 
-/** Closed, non-interactive cabinet standing against the wall. */
-function buildDecorCabinet(width: number, height: number, kind: 'doors' | 'drawers') {
+/** Closed, non-interactive cabinet against the wall. */
+function buildDecorCabinet(width: number, height: number, depth: number, kind: 'doors' | 'drawers') {
   const group = new THREE.Group()
-  const body = box(width, height, CAB_D, COLORS.decorBody)
+  const body = box(width, height, depth, COLORS.decorBody)
   body.position.y = height / 2
   group.add(body)
-  const front = CAB_D / 2 + 0.011
+  const front = depth / 2 + 0.011
   const gap = 0.008
   if (kind === 'doors') {
     const doorW = width / 2 - gap
@@ -216,10 +217,10 @@ export default function Cabinet3D(props: Cabinet3DProps) {
     scene.background = new THREE.Color(COLORS.background)
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50)
-    camera.position.set(0.5, 1.7, 5.0)
+    camera.position.set(0.5, 2.0, 5.6)
 
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(0.1, 0.95, 0.3)
+    controls.target.set(0, 1.2, 0.2)
     controls.enableDamping = true
     controls.enablePan = false
     controls.minDistance = 2.2
@@ -231,12 +232,12 @@ export default function Cabinet3D(props: Cabinet3DProps) {
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d7d8, 1.1))
     const sun = new THREE.DirectionalLight(0xffffff, 1.4)
-    sun.position.set(2.5, 5, 4)
+    sun.position.set(1.5, 4.5, 6)
     sun.castShadow = true
     sun.shadow.mapSize.set(1024, 1024)
     sun.shadow.camera.left = -4
     sun.shadow.camera.right = 4
-    sun.shadow.camera.top = 4
+    sun.shadow.camera.top = 4.5
     sun.shadow.camera.bottom = -2
     scene.add(sun)
 
@@ -260,22 +261,25 @@ export default function Cabinet3D(props: Cabinet3DProps) {
     scene.add(skirting)
 
     // Other lab cabinets along the wall; decoration only.
-    const decor: [number, number, number, 'doors' | 'drawers'][] = [
-      [-CAB_W / 2 - 0.5, 1.0, CAB_H, 'doors'],
-      [-CAB_W / 2 - 1.0 - 0.5, 1.0, 0.9, 'drawers'],
-      [CAB_W / 2 + 0.5, 1.0, CAB_H, 'doors'],
-      [CAB_W / 2 + 1.0 + 0.5, 1.0, 0.9, 'drawers'],
+    const decor: [x: number, y: number, w: number, h: number, d: number, kind: 'doors' | 'drawers'][] = [
+      [-CAB_W / 2 - 0.5, MOUNT_Y, 1.0, CAB_H, CAB_D, 'doors'],
+      [-CAB_W / 2 - 1.5, MOUNT_Y, 1.0, CAB_H, CAB_D, 'doors'],
+      [CAB_W / 2 + 0.5, MOUNT_Y, 1.0, CAB_H, CAB_D, 'doors'],
+      [CAB_W / 2 + 1.5, MOUNT_Y, 1.0, CAB_H, CAB_D, 'doors'],
+      [1.55, 0, 1.1, TABLE_H, 0.6, 'drawers'],
+      [2.45, 0, 0.7, TABLE_H, 0.6, 'drawers'],
     ]
-    for (const [x, w, h, kind] of decor) {
-      const c = buildDecorCabinet(w - 0.01, h, kind)
-      c.position.set(x, 0, 0)
+    for (const [x, y, w, h, d, kind] of decor) {
+      const c = buildDecorCabinet(w - 0.01, h, d, kind)
+      c.position.set(x, y, WALL_Z + d / 2)
       scene.add(c)
     }
 
     const layouts = new Map<string, ZoneLayout>()
 
-    // Cabinet body
+    // Cabinet body, hung on the wall
     const cabinet = new THREE.Group()
+    cabinet.position.y = MOUNT_Y
     scene.add(cabinet)
     const side = (x: number) => {
       const m = box(T, CAB_H, CAB_D, COLORS.body)
@@ -329,12 +333,12 @@ export default function Cabinet3D(props: Cabinet3DProps) {
         layouts.set(zone.id, {
           cx,
           cz: 0.02,
-          baseY: shelf === 3 ? INNER_BOTTOM : yBottom + T / 2,
+          baseY: MOUNT_Y + (shelf === 3 ? INNER_BOTTOM : yBottom + T / 2),
           width,
           depth: CAB_D - 0.12,
           cols: 4,
-          labelPos: new THREE.Vector3(cx - width / 2 + 0.13, yTop - 0.1, -CAB_D / 2 + 0.02),
-          alertPos: new THREE.Vector3(cx + width / 2 - 0.05, yTop - 0.1, -CAB_D / 2 + 0.03),
+          labelPos: new THREE.Vector3(cx - width / 2 + 0.13, MOUNT_Y + yTop - 0.08, -CAB_D / 2 + 0.02),
+          alertPos: new THREE.Vector3(cx + width / 2 - 0.05, MOUNT_Y + yTop - 0.08, -CAB_D / 2 + 0.03),
           highlight: panelMat,
           defaultColor: COLORS.back,
         })
@@ -345,19 +349,20 @@ export default function Cabinet3D(props: Cabinet3DProps) {
     const makeDoor = (dir: 'left' | 'right') => {
       const sign = dir === 'left' ? 1 : -1
       const pivot = new THREE.Group()
-      pivot.position.set(dir === 'left' ? -CAB_W / 2 : CAB_W / 2, PLINTH + (CAB_H - PLINTH) / 2, CAB_D / 2 + 0.012)
-      const panel = box(DOOR_W, CAB_H - PLINTH - 0.01, 0.022, COLORS.door)
+      const doorH = CAB_H - PLINTH - 0.01
+      pivot.position.set(dir === 'left' ? -CAB_W / 2 : CAB_W / 2, MOUNT_Y + PLINTH + (CAB_H - PLINTH) / 2, CAB_D / 2 + 0.012)
+      const panel = box(DOOR_W, doorH, 0.022, COLORS.door)
       panel.position.x = (sign * DOOR_W) / 2
       panel.userData = { door: true }
       pivot.add(panel)
 
-      const handle = box(0.025, 0.24, 0.03, COLORS.handle, { metalness: 0.6, roughness: 0.35 })
-      handle.position.set(sign * (DOOR_W - 0.07), 0, 0.026)
+      const handle = box(0.025, 0.2, 0.03, COLORS.handle, { metalness: 0.6, roughness: 0.35 })
+      handle.position.set(sign * (DOOR_W - 0.07), -doorH / 2 + 0.17, 0.026)
       handle.userData = { door: true }
       pivot.add(handle)
 
-      const letter = labelPlane(dir === 'left' ? 'A' : 'B', 0.22, 0.22, '#7a5b37', null)
-      letter.position.set((sign * DOOR_W) / 2, (CAB_H - PLINTH) / 2 - 0.25, 0.012)
+      const letter = labelPlane(dir === 'left' ? 'A' : 'B', 0.18, 0.18, '#7a5b37', null)
+      letter.position.set((sign * DOOR_W) / 2, doorH / 2 - 0.17, 0.012)
       letter.userData = { door: true }
       pivot.add(letter)
 
@@ -365,7 +370,7 @@ export default function Cabinet3D(props: Cabinet3DProps) {
         new THREE.CircleGeometry(0.045, 32),
         new THREE.MeshBasicMaterial({ color: COLORS.alert }),
       )
-      badge.position.set((sign * DOOR_W) / 2 + sign * 0.13, (CAB_H - PLINTH) / 2 - 0.16, 0.013)
+      badge.position.set((sign * DOOR_W) / 2 + sign * 0.12, doorH / 2 - 0.12, 0.013)
       badge.visible = false
       badge.userData = { door: true }
       pivot.add(badge)
@@ -376,28 +381,29 @@ export default function Cabinet3D(props: Cabinet3DProps) {
     const left = makeDoor('left')
     const right = makeDoor('right')
 
-    // Workbench and checkout desk beside the cabinet.
+    // Workbench and checkout desk against the wall, under the cabinets.
     const placeTable = (zone: Zone | undefined, x: number, width: number, depth: number, color: string) => {
       if (!zone) return
+      const z = WALL_Z + depth / 2 + 0.01
       const { group, top: tableTop } = buildTable(width, depth, color)
-      group.position.set(x, 0, TABLE_Z)
+      group.position.set(x, 0, z)
       tableTop.userData = { zoneId: zone.id }
       scene.add(group)
       layouts.set(zone.id, {
         cx: x,
-        cz: TABLE_Z,
+        cz: z,
         baseY: TABLE_H,
         width: width - 0.12,
         depth: depth - 0.12,
         cols: Math.max(3, Math.floor(width / 0.2)),
-        labelPos: new THREE.Vector3(x, TABLE_H + 0.32, TABLE_Z - depth / 2 + 0.02),
-        alertPos: new THREE.Vector3(x + width / 2 - 0.08, TABLE_H + 0.32, TABLE_Z - depth / 2 + 0.03),
+        labelPos: new THREE.Vector3(x, TABLE_H + 0.3, z - depth / 2 + 0.02),
+        alertPos: new THREE.Vector3(x + width / 2 - 0.08, TABLE_H + 0.3, z - depth / 2 + 0.03),
         highlight: tableTop.material as THREE.MeshStandardMaterial,
         defaultColor: color,
       })
     }
-    placeTable(zonesNow.find((z) => z.kind === 'bench'), 1.75, 1.3, 0.65, COLORS.bench)
-    placeTable(zonesNow.find((z) => z.kind === 'desk'), -1.5, 0.95, 0.6, COLORS.desk)
+    placeTable(zonesNow.find((z) => z.kind === 'bench'), 0, 1.9, 0.7, COLORS.bench)
+    placeTable(zonesNow.find((z) => z.kind === 'desk'), -1.65, 1.2, 0.65, COLORS.desk)
 
     const dynamic = new THREE.Group()
     scene.add(dynamic)
