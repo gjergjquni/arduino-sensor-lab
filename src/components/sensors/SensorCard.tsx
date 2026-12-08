@@ -39,15 +39,15 @@ export function SensorCard({ sensor, index = 0 }: { sensor: Sensor; index?: numb
         <p className="muted" style={{ margin: 0, flex: 1 }}>
           {sensor.shortDescription}
         </p>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-          <span className="muted" style={{ fontSize: '0.8rem' }}>
-            {sensor.outputType}
-          </span>
+        <span className="muted" style={{ fontSize: '0.8rem' }}>
+          {sensor.outputType}
+        </span>
+        <div className="sensor-card-actions">
           <Link className="btn btn-secondary btn-sm" to={`/sensors/${sensor.slug}`}>
             Mëso më shumë
           </Link>
+          {labItem && <ShowInCabinet equipmentId={labItem.id} primary />}
         </div>
-        {labItem && <ShowInCabinet equipmentId={labItem.id} className="sensor-card-cabinet" />}
       </div>
     </article>
   )

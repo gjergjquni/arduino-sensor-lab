@@ -570,15 +570,17 @@ export default function Cabinet3D(props: Cabinet3DProps) {
         s.dynamic.add(dot)
       }
 
-      const BW = 0.15
+      const maxRows = Math.max(1, Math.floor(layout.depth / 0.1))
+      const rows = Math.min(maxRows, Math.max(1, Math.ceil(items.length / layout.cols)))
+      const cols = Math.max(layout.cols, Math.ceil(items.length / rows))
+      const stepX = Math.min(0.19, layout.width / cols)
+      const stepZ = Math.min(0.18, layout.depth / rows)
+      const BW = stepX * 0.8
       const BH = 0.11
-      const BD = 0.14
-      const stepX = Math.min(0.19, layout.width / layout.cols)
-      const rows = Math.max(1, Math.floor(layout.depth / 0.18))
-      const capacity = layout.cols * rows
-      items.slice(0, capacity).forEach((item, i) => {
-        const col = i % layout.cols
-        const row = Math.floor(i / layout.cols)
+      const BD = Math.min(0.14, stepZ * 0.85)
+      items.forEach((item, i) => {
+        const col = i % cols
+        const row = Math.floor(i / cols)
         const fill = item.match ? COLORS.itemMatch : COLORS.item
         const faceTex = textTexture(item.label, '#ffffff', fill, 256, 192, 54)
         const side = new THREE.MeshStandardMaterial({
@@ -593,7 +595,7 @@ export default function Cabinet3D(props: Cabinet3DProps) {
         mesh.position.set(
           layout.cx - layout.width / 2 + stepX / 2 + col * stepX,
           layout.baseY + BH / 2,
-          layout.cz + layout.depth / 2 - BD / 2 - row * 0.18,
+          layout.cz + layout.depth / 2 - BD / 2 - row * stepZ,
         )
         mesh.userData = { itemId: item.id }
         s.dynamic.add(mesh)

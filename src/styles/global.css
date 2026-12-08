@@ -1181,8 +1181,17 @@ p {
   white-space: nowrap;
 }
 
-.sensor-card-cabinet {
-  align-self: flex-start;
+.sensor-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.sensor-card-actions .btn {
+  justify-content: center;
+  white-space: nowrap;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 .lt-map-panel {

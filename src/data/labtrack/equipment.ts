@@ -1,4 +1,5 @@
 import type { Bilingual, Equipment } from '../../types/labtrack'
+import { sensors } from '../sensors'
 
 const same = (s: string): Bilingual => ({ sq: s, en: s })
 
@@ -10,7 +11,7 @@ const boardCat: Bilingual = { sq: 'Mikrokontrollerë', en: 'Microcontrollers' }
  * `placeholder: true` stands in for inventory we have not listed yet.
  * Tag IDs starting with `PH-` are placeholders until real tags are scanned.
  */
-export const equipment: Equipment[] = [
+const listed: Equipment[] = [
   {
     id: 'eq-ky023',
     name: same('KY-023 Joystick'),
@@ -132,6 +133,37 @@ export const equipment: Equipment[] = [
     placeholder: true,
   },
 ]
+
+const SHELVES = ['A1', 'B1', 'A2', 'B2', 'A3', 'B3']
+
+/**
+ * The rest of the kit, one item per library sensor, each put on the emptiest
+ * shelf so the cabinet stays balanced. Order follows the library, so ids,
+ * tags and shelves stay the same between builds.
+ */
+function withRestOfKit(items: Equipment[]): Equipment[] {
+  const all = [...items]
+  const perShelf = new Map(SHELVES.map((id) => [id, all.filter((e) => e.homeZoneId === id).length]))
+  let tag = all.length
+  for (const sensor of sensors) {
+    if (all.some((e) => e.sensorSlug === sensor.slug)) continue
+    const shelf = SHELVES.reduce((a, b) => (perShelf.get(b)! < perShelf.get(a)! ? b : a))
+    perShelf.set(shelf, perShelf.get(shelf)! + 1)
+    tag += 1
+    all.push({
+      id: `eq-${sensor.code.replace('-', '').toLowerCase()}`,
+      name: same(sensor.name),
+      category: sensorCat,
+      tagUid: `PH-${String(tag).padStart(4, '0')}`,
+      homeZoneId: shelf,
+      sensorSlug: sensor.slug,
+      placeholder: false,
+    })
+  }
+  return all
+}
+
+export const equipment: Equipment[] = withRestOfKit(listed)
 
 export function getEquipment(id: string): Equipment | undefined {
   return equipment.find((e) => e.id === id)
