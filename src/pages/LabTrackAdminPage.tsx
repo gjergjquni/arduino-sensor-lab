@@ -4,6 +4,7 @@ import { useLabTrack } from '../hooks/useLabTrack'
 import { ScanPanel } from '../components/labtrack/ScanPanel'
 import { ItemStatusBadge } from '../components/labtrack/ItemStatusBadge'
 import { PlaceholderBadge } from '../components/labtrack/PlaceholderBadge'
+import { ShowInCabinet } from '../components/labtrack/ShowInCabinet'
 import { getZone } from '../data/labtrack/zones'
 import { getEquipment, isPlaceholderTag } from '../data/labtrack/equipment'
 import { formatDate, formatDateTime, pick } from '../data/labtrack/i18n'
@@ -122,6 +123,7 @@ export function LabTrackAdminPage() {
                         >
                           {t('decline')}
                         </button>
+                        <ShowInCabinet equipmentId={req.equipmentId} />
                       </div>
                     </li>
                   )
@@ -271,6 +273,7 @@ export function LabTrackAdminPage() {
                 <th>{t('col_tag')}</th>
                 <th>{t('col_last_seen')}</th>
                 <th>{t('col_status')}</th>
+                <th />
                 {lastUnknownUid && <th />}
               </tr>
             </thead>
@@ -295,6 +298,9 @@ export function LabTrackAdminPage() {
                     </td>
                     <td>
                       <ItemStatusBadge equipmentId={item.id} />
+                    </td>
+                    <td>
+                      <ShowInCabinet equipmentId={item.id} />
                     </td>
                     {lastUnknownUid && (
                       <td>

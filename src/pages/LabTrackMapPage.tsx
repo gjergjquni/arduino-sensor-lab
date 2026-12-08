@@ -1,10 +1,11 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLabTrack } from '../hooks/useLabTrack'
 import { LabMap } from '../components/labtrack/LabMap'
 import { ScanPanel } from '../components/labtrack/ScanPanel'
 import { ItemStatusBadge } from '../components/labtrack/ItemStatusBadge'
 import { PlaceholderBadge } from '../components/labtrack/PlaceholderBadge'
+import { ShowInCabinet } from '../components/labtrack/ShowInCabinet'
 import type { CabinetItem } from '../components/labtrack/Cabinet3D'
 import { getZone, zones } from '../data/labtrack/zones'
 import { getEquipment } from '../data/labtrack/equipment'
@@ -22,13 +23,39 @@ function boxLabel(name: string): string {
 }
 
 export function LabTrackMapPage({ view = '3d' }: { view?: '3d' | '2d' }) {
-  const { t, lang, role, me, tags, sightings, loans } = useLabTrack()
+  const { t, lang, role, me, tags, sightings, loans, nameOf } = useLabTrack()
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null)
   const [doorsOpen, setDoorsOpen] = useState(false)
+  const mapRef = useRef<HTMLElement | null>(null)
 
   const items = useMemo(() => [...tags.values()], [tags])
+
+  // "Show in cabinet" links arrive as ?item=<equipment id>.
+  const focusItem = items.find((e) => e.id === params.get('item'))
+  const focusSeen = focusItem ? sightings.get(focusItem.id) : undefined
+  const focusLoan = focusItem ? openLoanFor(loans, focusItem.id) : undefined
+  const focusOnLoan = focusLoan?.status === 'active'
+  const focusZoneId = focusItem && !focusOnLoan ? (focusSeen?.zoneId ?? focusItem.homeZoneId) : null
+  const focusZone = focusZoneId ? getZone(focusZoneId) : undefined
+
+  useEffect(() => {
+    if (!focusItem) return
+    setQuery('')
+    if (focusZoneId) {
+      setSelectedZoneId(focusZoneId)
+      if (getZone(focusZoneId)?.kind === 'shelf') setDoorsOpen(true)
+    }
+    mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [focusItem, focusZoneId])
+
+  const clearFocus = () => {
+    if (!params.has('item')) return
+    params.delete('item')
+    setParams(params, { replace: true })
+  }
 
   const counts = useMemo(() => {
     const m = new Map<string, number>()
@@ -75,16 +102,22 @@ export function LabTrackMapPage({ view = '3d' }: { view?: '3d' | '2d' }) {
       const zoneId = sightings.get(item.id)?.zoneId
       if (!zoneId) continue
       const list = m.get(zoneId) ?? []
-      list.push({ id: item.id, label: boxLabel(pick(lang, item.name)), match: matchIds.has(item.id) })
+      list.push({
+        id: item.id,
+        label: boxLabel(pick(lang, item.name)),
+        match: matchIds.has(item.id) || item.id === focusItem?.id,
+        focus: item.id === focusItem?.id,
+      })
       m.set(zoneId, list)
     }
     return m
-  }, [items, loans, sightings, lang, matchIds])
+  }, [items, loans, sightings, lang, matchIds, focusItem])
 
   const matchInCabinet = [...matchZoneIds].some((id) => getZone(id)?.kind === 'shelf')
   const showDoorsOpen = doorsOpen || matchInCabinet
 
   const selectZone = (id: string) => {
+    clearFocus()
     setSelectedZoneId(id)
     setQuery('')
     if (getZone(id)?.kind === 'shelf') setDoorsOpen(true)
@@ -100,7 +133,7 @@ export function LabTrackMapPage({ view = '3d' }: { view?: '3d' | '2d' }) {
     <div className="container lt-page">
       <div className="lt-grid">
         <div>
-          <section className="panel">
+          <section className="panel lt-map-panel" ref={mapRef}>
             <div className="lt-head">
               <h1 style={{ fontSize: '1.5rem', margin: 0 }}>{t('map_heading')}</h1>
               <div className="lt-head-actions">
@@ -120,12 +153,43 @@ export function LabTrackMapPage({ view = '3d' }: { view?: '3d' | '2d' }) {
                   className="search-input lt-search"
                   type="search"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    clearFocus()
+                    setQuery(e.target.value)
+                  }}
                   placeholder={t('search_placeholder')}
                   aria-label={t('search_placeholder')}
                 />
               </div>
             </div>
+            {focusItem && (
+              <div className={`lt-focus ${focusOnLoan ? 'is-away' : ''}`} role="status">
+                <p>
+                  <strong>{pick(lang, focusItem.name)}</strong>{' '}
+                  {focusOnLoan && focusLoan
+                    ? isStaff(role) || focusLoan.studentId === me.id
+                      ? t('focus_on_loan_to', {
+                          name: nameOf(focusLoan.studentId),
+                          date: formatDate(lang, focusLoan.dueDate),
+                        })
+                      : t('focus_on_loan')
+                    : focusZone
+                      ? t(focusSeen ? 'focus_here' : 'focus_never', {
+                          zone: focusZone.code,
+                          zoneName: pick(lang, focusZone.name),
+                        })
+                      : null}
+                </p>
+                <div className="lt-actions">
+                  <Link className="btn btn-secondary btn-sm" to={`/labtrack/item/${focusItem.id}`}>
+                    {t('focus_details')}
+                  </Link>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={clearFocus}>
+                    {t('focus_clear')}
+                  </button>
+                </div>
+              </div>
+            )}
             {view === '3d' ? (
               <>
                 <Suspense fallback={<div className="lt-3d lt-3d-loading">{t('map3d_loading')}</div>}>
@@ -135,6 +199,7 @@ export function LabTrackMapPage({ view = '3d' }: { view?: '3d' | '2d' }) {
                     selectedZoneId={selectedZoneId}
                     matchZoneIds={matchZoneIds}
                     overdueZoneIds={overdueZoneIds}
+                    focusZoneId={focusZoneId}
                     doorsOpen={showDoorsOpen}
                     onToggleDoors={() => setDoorsOpen(!showDoorsOpen)}
                     onSelectZone={selectZone}
@@ -201,7 +266,10 @@ export function LabTrackMapPage({ view = '3d' }: { view?: '3d' | '2d' }) {
                             : t('never_seen')}
                         </p>
                       </div>
-                      <ItemStatusBadge equipmentId={item.id} />
+                      <div className="lt-actions">
+                        <ItemStatusBadge equipmentId={item.id} />
+                        {item.id !== focusItem?.id && <ShowInCabinet equipmentId={item.id} />}
+                      </div>
                     </li>
                   )
                 })}

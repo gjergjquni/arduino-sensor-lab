@@ -7,6 +7,8 @@ export interface CabinetItem {
   id: string
   label: string
   match: boolean
+  /** Gets a bouncing arrow above it. */
+  focus?: boolean
 }
 
 export interface Cabinet3DProps {
@@ -15,6 +17,8 @@ export interface Cabinet3DProps {
   selectedZoneId: string | null
   matchZoneIds: Set<string>
   overdueZoneIds: Set<string>
+  /** The camera flies to this zone; null flies back to the overview. */
+  focusZoneId?: string | null
   doorsOpen: boolean
   onToggleDoors: () => void
   onSelectZone: (zoneId: string) => void
@@ -39,6 +43,10 @@ const DOOR_W = CAB_W / 2 - 0.004
 const DOOR_OPEN_ANGLE = 1.6
 
 const TABLE_H = 0.78
+const HOME_CAMERA = new THREE.Vector3(0.5, 2.0, 5.6)
+const HOME_TARGET = new THREE.Vector3(0, 1.2, 0.2)
+/** Where the camera sits relative to a zone it flies to. */
+const FOCUS_OFFSET = new THREE.Vector3(0.3, 0.3, 1.7)
 const WALL_Z = -CAB_D / 2 - 0.005
 
 const COLORS = {
@@ -60,6 +68,7 @@ const COLORS = {
   bench: '#b48b5f',
   desk: '#f0c48a',
   alert: '#dc2626',
+  focus: '#e11d48',
 }
 
 interface ZoneLayout {
@@ -191,6 +200,8 @@ export default function Cabinet3D(props: Cabinet3DProps) {
     layouts: Map<string, ZoneLayout>
     doors: { left: THREE.Group; right: THREE.Group }
     doorBadges: { left: THREE.Mesh; right: THREE.Mesh }
+    markers: THREE.Object3D[]
+    flyTo: (target: THREE.Vector3, position: THREE.Vector3) => void
   } | null>(null)
   const doorsOpenRef = useRef(props.doorsOpen)
   doorsOpenRef.current = props.doorsOpen
@@ -217,13 +228,13 @@ export default function Cabinet3D(props: Cabinet3DProps) {
     scene.background = new THREE.Color(COLORS.background)
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50)
-    camera.position.set(0.5, 2.0, 5.6)
+    camera.position.copy(HOME_CAMERA)
 
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(0, 1.2, 0.2)
+    controls.target.copy(HOME_TARGET)
     controls.enableDamping = true
     controls.enablePan = false
-    controls.minDistance = 2.2
+    controls.minDistance = 1.2
     controls.maxDistance = 7
     controls.maxPolarAngle = Math.PI / 2 - 0.05
     controls.minAzimuthAngle = -1.0
@@ -408,12 +419,22 @@ export default function Cabinet3D(props: Cabinet3DProps) {
     const dynamic = new THREE.Group()
     scene.add(dynamic)
 
+    let fly: { target: THREE.Vector3; position: THREE.Vector3 } | null = null
+    const stopFly = () => {
+      fly = null
+    }
+    controls.addEventListener('start', stopFly)
+
     sceneRef.current = {
       scene,
       dynamic,
       layouts,
       doors: { left: left.pivot, right: right.pivot },
       doorBadges: { left: left.badge, right: right.badge },
+      markers: [],
+      flyTo: (target, position) => {
+        fly = { target: target.clone(), position: position.clone() }
+      },
     }
 
     // Sizing
@@ -480,6 +501,13 @@ export default function Cabinet3D(props: Cabinet3DProps) {
       if (Math.abs(target - angle) < 0.001) angle = target
       left.pivot.rotation.y = -angle
       right.pivot.rotation.y = angle
+      if (fly) {
+        controls.target.lerp(fly.target, 0.08)
+        camera.position.lerp(fly.position, 0.08)
+        if (camera.position.distanceTo(fly.position) < 0.005) fly = null
+      }
+      const bob = Math.sin(performance.now() / 220) * 0.018
+      for (const m of sceneRef.current?.markers ?? []) m.position.y = (m.userData.baseY as number) + bob
       controls.update()
       renderer.render(scene, camera)
     }
@@ -487,6 +515,7 @@ export default function Cabinet3D(props: Cabinet3DProps) {
 
     return () => {
       cancelAnimationFrame(frame)
+      controls.removeEventListener('start', stopFly)
       ro.disconnect()
       renderer.domElement.removeEventListener('pointerdown', onDown)
       renderer.domElement.removeEventListener('pointerup', onUp)
@@ -509,6 +538,7 @@ export default function Cabinet3D(props: Cabinet3DProps) {
       s.dynamic.remove(child)
       disposeObject(child)
     }
+    s.markers = []
 
     for (const zone of zones) {
       const layout = s.layouts.get(zone.id)
@@ -567,6 +597,18 @@ export default function Cabinet3D(props: Cabinet3DProps) {
         )
         mesh.userData = { itemId: item.id }
         s.dynamic.add(mesh)
+
+        if (item.focus) {
+          const arrow = new THREE.Mesh(
+            new THREE.ConeGeometry(0.035, 0.08, 20),
+            new THREE.MeshStandardMaterial({ color: COLORS.focus, emissive: COLORS.focus, emissiveIntensity: 0.5 }),
+          )
+          arrow.rotation.x = Math.PI
+          arrow.position.set(mesh.position.x, layout.baseY + BH + 0.07, mesh.position.z)
+          arrow.userData = { itemId: item.id, baseY: arrow.position.y }
+          s.dynamic.add(arrow)
+          s.markers.push(arrow)
+        }
       })
     }
 
@@ -575,6 +617,19 @@ export default function Cabinet3D(props: Cabinet3DProps) {
     s.doorBadges.left.visible = behind('left')
     s.doorBadges.right.visible = behind('right')
   }, [zones, itemsByZone, selectedZoneId, matchZoneIds, overdueZoneIds])
+
+  const { focusZoneId = null } = props
+  useEffect(() => {
+    const s = sceneRef.current
+    if (!s) return
+    const layout = focusZoneId ? s.layouts.get(focusZoneId) : undefined
+    if (!layout) {
+      s.flyTo(HOME_TARGET, HOME_CAMERA)
+      return
+    }
+    const target = new THREE.Vector3(layout.cx, layout.baseY + 0.12, layout.cz)
+    s.flyTo(target, target.clone().add(FOCUS_OFFSET))
+  }, [focusZoneId])
 
   if (unsupported) {
     return <p className="warning">{props.unsupportedText}</p>

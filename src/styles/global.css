@@ -1173,6 +1173,46 @@ p {
   margin-top: 1rem;
 }
 
+/* Show in cabinet */
+.lt-cabinet-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.sensor-card-cabinet {
+  align-self: flex-start;
+}
+
+.lt-map-panel {
+  scroll-margin-top: 5.5rem;
+}
+
+.lt-focus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #fda4af;
+  border-left: 4px solid #e11d48;
+  border-radius: 10px;
+  background: #fff1f2;
+}
+
+.lt-focus p {
+  margin: 0;
+}
+
+.lt-focus.is-away {
+  border-color: #fcd34d;
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+
 /* System admin */
 .sys-head h1 {
   margin: 0 0 0.25rem;

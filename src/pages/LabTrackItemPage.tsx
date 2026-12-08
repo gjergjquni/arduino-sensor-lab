@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useLabTrack } from '../hooks/useLabTrack'
 import { ItemStatusBadge } from '../components/labtrack/ItemStatusBadge'
 import { PlaceholderBadge } from '../components/labtrack/PlaceholderBadge'
+import { ShowInCabinet } from '../components/labtrack/ShowInCabinet'
 import { getZone } from '../data/labtrack/zones'
 import { isPlaceholderTag } from '../data/labtrack/equipment'
 import { formatDate, formatDateTime, pick, type TKey } from '../data/labtrack/i18n'
@@ -120,6 +121,7 @@ export function LabTrackItemPage() {
             </div>
 
             <div className="hero-actions" style={{ marginTop: '1rem' }}>
+              <ShowInCabinet equipmentId={item.id} primary />
               {canRequest && (
                 <Link className="btn btn-primary btn-sm" to={`/?item=${item.id}#request`}>
                   {t('request_this')}

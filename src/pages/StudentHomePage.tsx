@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useLabTrack } from '../hooks/useLabTrack'
 import { ItemStatusBadge } from '../components/labtrack/ItemStatusBadge'
+import { ShowInCabinet } from '../components/labtrack/ShowInCabinet'
 import { getEquipment } from '../data/labtrack/equipment'
 import { formatDate, formatDateTime, pick } from '../data/labtrack/i18n'
 import { dueDateIn, openLoanFor } from '../lib/labtrack'
@@ -121,9 +122,12 @@ export function StudentHomePage() {
                               <p className="lt-note">{t('req_declined_reason', { reason: req.reason })}</p>
                             )}
                           </div>
-                          <span className={`lt-status ${requestClass[req.status]}`}>
-                            {t(`req_${req.status}`)}
-                          </span>
+                          <div className="lt-actions">
+                            <span className={`lt-status ${requestClass[req.status]}`}>
+                              {t(`req_${req.status}`)}
+                            </span>
+                            {req.status === 'pending' && <ShowInCabinet equipmentId={req.equipmentId} />}
+                          </div>
                         </li>
                       )
                     })}

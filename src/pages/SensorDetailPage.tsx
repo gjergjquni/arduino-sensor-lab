@@ -10,6 +10,7 @@ import { getZone } from '../data/labtrack/zones'
 import { formatDate, formatDateTime } from '../data/labtrack/i18n'
 import { openLoanFor } from '../lib/labtrack'
 import { useLabTrack } from '../hooks/useLabTrack'
+import { ShowInCabinet } from '../components/labtrack/ShowInCabinet'
 
 export function SensorDetailPage() {
   const { slug } = useParams()
@@ -99,6 +100,11 @@ export function SensorDetailPage() {
               #{sensor.id} / 37
             </span>
           </div>
+          {labItems[0] && (
+            <div className="hero-actions" style={{ marginTop: '0.85rem' }}>
+              <ShowInCabinet equipmentId={labItems[0].item.id} primary />
+            </div>
+          )}
         </div>
       </div>
 
@@ -218,6 +224,9 @@ export function SensorDetailPage() {
                         {loan?.status === 'active' &&
                           ` · Huazuar te ${nameOf(loan.studentId)} deri ${formatDate('sq', loan.dueDate)}`}
                       </span>
+                      <div style={{ marginTop: '0.4rem' }}>
+                        <ShowInCabinet equipmentId={item.id} />
+                      </div>
                     </li>
                   )
                 })}
