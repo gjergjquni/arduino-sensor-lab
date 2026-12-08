@@ -7,7 +7,7 @@ export interface Bilingual {
   en: string
 }
 
-export type ZoneKind = 'cabinet' | 'bench' | 'lower' | 'desk'
+export type ZoneKind = 'shelf' | 'bench' | 'desk'
 
 export interface Zone {
   id: string
@@ -15,7 +15,10 @@ export interface Zone {
   name: Bilingual
   kind: ZoneKind
   tagUid: string
-  /** Position on the map, in viewBox units (1000 x 560). */
+  /** Shelf zones only: which door it sits behind and which shelf (1 = top). */
+  door?: 'left' | 'right'
+  shelf?: 1 | 2 | 3
+  /** Position on the 2D map, in viewBox units (1000 x 560). */
   x: number
   y: number
   w: number

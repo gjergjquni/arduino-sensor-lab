@@ -1,6 +1,6 @@
 import type { Equipment, LabEvent, Loan, LoanRequest, Sighting, Zone } from '../types/labtrack'
 import { equipment } from '../data/labtrack/equipment'
-import { zones } from '../data/labtrack/zones'
+import { canonicalZoneId, findZoneByTagUid, getZone } from '../data/labtrack/zones'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -38,8 +38,7 @@ export function currentTag(events: LabEvent[], equipmentId: string): string {
 }
 
 export function findZoneByTag(uid: string) {
-  const key = uid.toUpperCase()
-  return zones.find((z) => z.tagUid.toUpperCase() === key)
+  return findZoneByTagUid(uid)
 }
 
 /**
@@ -60,8 +59,7 @@ export function resolveCode(raw: string, tags: Map<string, Equipment>): Resolved
   const code = raw.trim()
   const upper = code.toUpperCase()
   if (upper.startsWith('LT-ZONE:')) {
-    const id = upper.slice('LT-ZONE:'.length)
-    const zone = zones.find((z) => z.id.toUpperCase() === id)
+    const zone = getZone(upper.slice('LT-ZONE:'.length))
     if (zone) return { kind: 'zone', zone }
   } else if (upper.startsWith('LT-ITEM:')) {
     const id = code.slice('LT-ITEM:'.length).toLowerCase()
@@ -81,7 +79,7 @@ export function lastSightings(events: LabEvent[]): Map<string, Sighting> {
   const seen = new Map<string, Sighting>()
   for (const ev of sortEvents(events)) {
     if (ev.type === 'zone_scan' || ev.type === 'checkout_scan' || ev.type === 'return_scan') {
-      seen.set(ev.equipmentId, { zoneId: ev.zoneId, at: ev.at })
+      seen.set(ev.equipmentId, { zoneId: canonicalZoneId(ev.zoneId), at: ev.at })
     }
   }
   return seen

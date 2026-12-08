@@ -16,6 +16,16 @@ const sq = {
 
   map_heading: 'Harta e laboratorit',
   map_photo_missing: 'Fotoja e murit mungon. Kjo është skemë e përkohshme.',
+  map_open_2d: 'Harta 2D',
+  map_open_3d: 'Pamja 3D',
+  doors_open: 'Hap dyert',
+  doors_close: 'Mbyll dyert',
+  map3d_loading: 'Duke ngarkuar pamjen 3D…',
+  map3d_hint:
+    'Rrotullo me maus ose me gisht. Kliko dyert për t’i hapur, një raft për ta zgjedhur, ose një kuti për të parë pajisjen. Pajisjet e huazuara nuk shfaqen në raft.',
+  map3d_unsupported: 'Ky shfletues nuk e shfaq dot 3D-në (WebGL). Përdor hartën 2D.',
+  map3d_aria: 'Dollapi i laboratorit në 3D, me dy dyer dhe tre rafte',
+  map_zones: 'Zonat',
   search_placeholder: 'Kërko pajisje (p.sh. KY-023, tablet)',
   zone_items: '{n} pajisje',
   zone_item_one: '1 pajisje',
@@ -280,6 +290,16 @@ const en: Record<TKey, string> = {
 
   map_heading: 'Lab map',
   map_photo_missing: 'Wall photo missing. This is a temporary layout.',
+  map_open_2d: '2D map',
+  map_open_3d: '3D view',
+  doors_open: 'Open doors',
+  doors_close: 'Close doors',
+  map3d_loading: 'Loading the 3D view…',
+  map3d_hint:
+    'Drag to rotate. Click the doors to open them, a shelf to select it, or a box to see the item. Items out on loan are not shown on the shelves.',
+  map3d_unsupported: 'This browser cannot show 3D (WebGL). Use the 2D map.',
+  map3d_aria: 'The lab cabinet in 3D, with two doors and three shelves',
+  map_zones: 'Zones',
   search_placeholder: 'Search equipment (e.g. KY-023, tablet)',
   zone_items: '{n} items',
   zone_item_one: '1 item',

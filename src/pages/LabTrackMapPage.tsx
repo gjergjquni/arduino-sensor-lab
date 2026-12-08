@@ -1,19 +1,32 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useLabTrack } from '../hooks/useLabTrack'
 import { LabMap } from '../components/labtrack/LabMap'
 import { ScanPanel } from '../components/labtrack/ScanPanel'
 import { ItemStatusBadge } from '../components/labtrack/ItemStatusBadge'
 import { PlaceholderBadge } from '../components/labtrack/PlaceholderBadge'
-import { getZone } from '../data/labtrack/zones'
+import type { CabinetItem } from '../components/labtrack/Cabinet3D'
+import { getZone, zones } from '../data/labtrack/zones'
 import { getEquipment } from '../data/labtrack/equipment'
 import { formatDate, formatDateTime, pick } from '../data/labtrack/i18n'
+import { openLoanFor } from '../lib/labtrack'
 import type { Equipment } from '../types/labtrack'
 
-export function LabTrackMapPage() {
+const Cabinet3D = lazy(() => import('../components/labtrack/Cabinet3D'))
+
+/** Short text for the front of a box, e.g. "KY-023" or "Tablet #1". */
+function boxLabel(name: string): string {
+  const ky = /^(KY-\d+)/.exec(name)
+  if (ky) return ky[1]
+  return name.length > 11 ? `${name.slice(0, 10)}…` : name
+}
+
+export function LabTrackMapPage({ view = '3d' }: { view?: '3d' | '2d' }) {
   const { t, lang, role, me, tags, sightings, loans } = useLabTrack()
+  const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null)
+  const [doorsOpen, setDoorsOpen] = useState(false)
 
   const items = useMemo(() => [...tags.values()], [tags])
 
@@ -53,6 +66,30 @@ export function LabTrackMapPage() {
     return ids
   }, [matches, sightings])
 
+  const matchIds = useMemo(() => new Set(matches.map((e) => e.id)), [matches])
+
+  const itemsByZone = useMemo(() => {
+    const m = new Map<string, CabinetItem[]>()
+    for (const item of items) {
+      if (openLoanFor(loans, item.id)?.status === 'active') continue
+      const zoneId = sightings.get(item.id)?.zoneId
+      if (!zoneId) continue
+      const list = m.get(zoneId) ?? []
+      list.push({ id: item.id, label: boxLabel(pick(lang, item.name)), match: matchIds.has(item.id) })
+      m.set(zoneId, list)
+    }
+    return m
+  }, [items, loans, sightings, lang, matchIds])
+
+  const matchInCabinet = [...matchZoneIds].some((id) => getZone(id)?.kind === 'shelf')
+  const showDoorsOpen = doorsOpen || matchInCabinet
+
+  const selectZone = (id: string) => {
+    setSelectedZoneId(id)
+    setQuery('')
+    if (getZone(id)?.kind === 'shelf') setDoorsOpen(true)
+  }
+
   const zone = selectedZoneId ? getZone(selectedZoneId) : undefined
   const zoneItems = zone ? items.filter((e) => sightings.get(e.id)?.zoneId === zone.id) : []
   const myLoans = role === 'student' ? loans.filter((l) => l.studentId === me.id && l.status !== 'returned') : []
@@ -66,25 +103,76 @@ export function LabTrackMapPage() {
           <section className="panel">
             <div className="lt-head">
               <h1 style={{ fontSize: '1.5rem', margin: 0 }}>{t('map_heading')}</h1>
-              <input
-                className="search-input lt-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('search_placeholder')}
-                aria-label={t('search_placeholder')}
-              />
+              <div className="lt-head-actions">
+                {view === '3d' && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setDoorsOpen(!showDoorsOpen)}
+                  >
+                    {showDoorsOpen ? t('doors_close') : t('doors_open')}
+                  </button>
+                )}
+                <Link className="btn btn-secondary btn-sm" to={view === '3d' ? '/labtrack/map-2d' : '/labtrack'}>
+                  {view === '3d' ? t('map_open_2d') : t('map_open_3d')}
+                </Link>
+                <input
+                  className="search-input lt-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t('search_placeholder')}
+                  aria-label={t('search_placeholder')}
+                />
+              </div>
             </div>
-            <LabMap
-              selectedZoneId={selectedZoneId}
-              onSelect={(id) => {
-                setSelectedZoneId(id)
-                setQuery('')
-              }}
-              counts={counts}
-              matchZoneIds={matchZoneIds}
-              overdueZoneIds={overdueZoneIds}
-            />
+            {view === '3d' ? (
+              <>
+                <Suspense fallback={<div className="lt-3d lt-3d-loading">{t('map3d_loading')}</div>}>
+                  <Cabinet3D
+                    zones={zones}
+                    itemsByZone={itemsByZone}
+                    selectedZoneId={selectedZoneId}
+                    matchZoneIds={matchZoneIds}
+                    overdueZoneIds={overdueZoneIds}
+                    doorsOpen={showDoorsOpen}
+                    onToggleDoors={() => setDoorsOpen(!showDoorsOpen)}
+                    onSelectZone={selectZone}
+                    onOpenItem={(id) => navigate(`/labtrack/item/${id}`)}
+                    ariaLabel={t('map3d_aria')}
+                    unsupportedText={t('map3d_unsupported')}
+                  />
+                </Suspense>
+                <p className="muted lt-3d-hint">{t('map3d_hint')}</p>
+                <div className="chip-filters" role="group" aria-label={t('map_zones')}>
+                  {zones.map((z) => (
+                    <button
+                      key={z.id}
+                      type="button"
+                      className={[
+                        selectedZoneId === z.id && 'active',
+                        matchZoneIds.has(z.id) && 'is-match',
+                        overdueZoneIds.has(z.id) && 'is-late',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      aria-pressed={selectedZoneId === z.id}
+                      onClick={() => selectZone(z.id)}
+                    >
+                      {z.code} · {counts.get(z.id) ?? 0}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <LabMap
+                selectedZoneId={selectedZoneId}
+                onSelect={selectZone}
+                counts={counts}
+                matchZoneIds={matchZoneIds}
+                overdueZoneIds={overdueZoneIds}
+              />
+            )}
           </section>
 
           <section className="panel">

@@ -1187,6 +1187,50 @@ p {
   padding: 0.6rem 0.9rem;
 }
 
+.lt-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lt-3d {
+  width: 100%;
+  height: clamp(340px, 56vw, 520px);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f3f8f8;
+  border: 1px solid var(--line);
+  touch-action: none;
+}
+
+.lt-3d canvas {
+  display: block;
+  cursor: grab;
+}
+
+.lt-3d-loading {
+  display: grid;
+  place-content: center;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.lt-3d-hint {
+  font-size: 0.85rem;
+  margin: 0.65rem 0 0.75rem;
+}
+
+.chip-filters button.is-match:not(.active) {
+  background: #fef9c3;
+  border-color: #eab308;
+}
+
+.chip-filters button.is-late:not(.active) {
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
 .lt-map svg {
   width: 100%;
   height: auto;

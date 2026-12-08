@@ -39,6 +39,7 @@ export default function App() {
                 <Route path="creators" element={<CreatorsPage />} />
                 <Route path="labtrack" element={<LabTrackLayout />}>
                   <Route index element={<LabTrackMapPage />} />
+                  <Route path="map-2d" element={<LabTrackMapPage view="2d" />} />
                   <Route path="item/:id" element={<LabTrackItemPage />} />
                   <Route
                     path="admin"
