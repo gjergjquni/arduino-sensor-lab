@@ -7,7 +7,11 @@ const out = join(root, 'deploy-zip')
 const site = join(out, 'arduino-sensor-lab')
 
 console.log('Building React (production / PHP mode)...')
-execSync('npm run build', { stdio: 'inherit', cwd: root })
+execSync('npm run build', {
+  stdio: 'inherit',
+  cwd: root,
+  env: { ...process.env, VITE_BACKEND: 'php', VITE_API_BASE: '/api' },
+})
 
 rmSync(out, { recursive: true, force: true })
 mkdirSync(site, { recursive: true })
