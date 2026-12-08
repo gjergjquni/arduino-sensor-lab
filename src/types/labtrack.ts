@@ -1,6 +1,13 @@
 export type Lang = 'sq' | 'en'
 
-export type Role = 'student' | 'professor'
+export type Role = 'student' | 'professor' | 'admin'
+
+export const ROLES: Role[] = ['student', 'professor', 'admin']
+
+/** Professors and admins run the lab; admins also manage users and settings. */
+export function isStaff(role: Role | undefined): boolean {
+  return role === 'professor' || role === 'admin'
+}
 
 export interface Bilingual {
   sq: string

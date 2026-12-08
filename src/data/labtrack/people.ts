@@ -11,8 +11,16 @@ export interface DemoAccount {
 
 export const DEMO_PASSWORD = 'demo1234'
 
-/** Accounts that exist in demo mode only. With Supabase, people register themselves. */
+/** Accounts that exist in demo mode only. The PHP database seeds the same ones. */
 export const demoAccounts: DemoAccount[] = [
+  {
+    id: 'demo-admin',
+    email: 'admin@uni-pr.edu',
+    password: DEMO_PASSWORD,
+    firstName: 'Admin',
+    lastName: 'Sistemi',
+    role: 'admin',
+  },
   {
     id: 'demo-prof',
     email: 'profesoresha@uni-pr.edu',

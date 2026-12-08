@@ -5,22 +5,10 @@ import { useI18n } from '../hooks/useI18n'
 import { AuthError, type AuthErrorCode } from '../lib/backend'
 import { ALLOWED_EMAIL_DOMAIN, DEMO_PROFESSOR_CODE } from '../lib/backend/config'
 import { DEMO_PASSWORD, demoAccounts } from '../data/labtrack/people'
-import type { TKey } from '../data/labtrack/i18n'
+import { errorKey } from '../data/labtrack/authErrors'
 import type { Lang, Role } from '../types/labtrack'
 
 type Tab = 'sign_in' | 'sign_up'
-
-const errorKey: Record<AuthErrorCode, TKey> = {
-  bad_credentials: 'err_bad_credentials',
-  email_taken: 'err_email_taken',
-  email_not_confirmed: 'err_email_not_confirmed',
-  bad_professor_code: 'err_bad_professor_code',
-  domain_not_allowed: 'err_domain_not_allowed',
-  weak_password: 'err_weak_password',
-  missing_name: 'err_missing_name',
-  google_unavailable: 'err_google_unavailable',
-  unknown: 'err_unknown',
-}
 
 function GoogleIcon() {
   return (
@@ -269,7 +257,7 @@ export function LandingPage() {
                     disabled={busy}
                     onClick={() => void run(() => signIn(a.email, DEMO_PASSWORD))}
                   >
-                    {a.role === 'professor' ? a.firstName : `${a.firstName} ${a.lastName}`}
+                    {a.role === 'student' ? `${a.firstName} ${a.lastName}` : a.firstName}
                   </button>
                 ))}
               </div>

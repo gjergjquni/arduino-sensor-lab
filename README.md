@@ -96,6 +96,7 @@ Llogaritë demo (fjalëkalimi `demo1234`, kodi i profesoreshës `PROF-2026`):
 
 | Roli | Emri | Email |
 |---|---|---|
+| Admin | Admin Sistemi | admin@uni-pr.edu |
 | Profesoreshë | Profesoresha Demo | profesoresha@uni-pr.edu |
 | Student | Jeta Krasniqi | jeta.krasniqi@uni-pr.edu |
 | Student | Armelë Thaçi | armele.thaci@uni-pr.edu |

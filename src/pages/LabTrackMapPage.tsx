@@ -10,7 +10,7 @@ import { getZone, zones } from '../data/labtrack/zones'
 import { getEquipment } from '../data/labtrack/equipment'
 import { formatDate, formatDateTime, pick } from '../data/labtrack/i18n'
 import { openLoanFor } from '../lib/labtrack'
-import type { Equipment } from '../types/labtrack'
+import { isStaff, type Equipment } from '../types/labtrack'
 
 const Cabinet3D = lazy(() => import('../components/labtrack/Cabinet3D'))
 
@@ -244,7 +244,7 @@ export function LabTrackMapPage({ view = '3d' }: { view?: '3d' | '2d' }) {
               </Link>
             </section>
           )}
-          {role === 'professor' && <ScanPanel />}
+          {isStaff(role) && <ScanPanel />}
         </aside>
       </div>
     </div>

@@ -146,6 +146,39 @@ export function createSupabaseBackend(): Backend {
       return (data as ProfileRow[]).map(toProfile)
     },
 
+    // Account management needs the service key, so with Supabase it is done in its dashboard.
+    admin: {
+      async createUser() {
+        throw new AuthError('not_supported')
+      },
+      async updateUser(id, patch) {
+        const { data, error } = await client
+          .from('profiles')
+          .update({
+            ...(patch.firstName !== undefined ? { first_name: patch.firstName.trim() } : {}),
+            ...(patch.lastName !== undefined ? { last_name: patch.lastName.trim() } : {}),
+            ...(patch.role !== undefined ? { role: patch.role } : {}),
+          })
+          .eq('id', id)
+          .select('id, email, first_name, last_name, role')
+          .single<ProfileRow>()
+        if (error || !data) throw new AuthError('forbidden', error?.message)
+        return toProfile(data)
+      },
+      async setPassword() {
+        throw new AuthError('not_supported')
+      },
+      async deleteUser() {
+        throw new AuthError('not_supported')
+      },
+      async getSettings() {
+        throw new AuthError('not_supported')
+      },
+      async updateSettings() {
+        throw new AuthError('not_supported')
+      },
+    },
+
     async loadEvents() {
       const all: LabEvent[] = []
       for (let from = 0; ; from += PAGE) {

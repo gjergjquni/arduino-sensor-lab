@@ -11,6 +11,7 @@ import type {
   Sighting,
   StationMode,
 } from '../../types/labtrack'
+import { isStaff } from '../../types/labtrack'
 import { DESK_ZONE_ID, getZone } from '../../data/labtrack/zones'
 import { formatDate, pick, type TKey } from '../../data/labtrack/i18n'
 import { initialPlacementEvents } from '../../data/labtrack/seed'
@@ -157,7 +158,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
   const handleScan = useCallback(
     (code: string, source: ScanSource) => {
       if (!code.trim()) return
-      if (role !== 'professor') {
+      if (!isStaff(role)) {
         say(false, t('professor_only'))
         return
       }
@@ -390,7 +391,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     requestLoan,
     linkTag,
     initInventory,
-    canResetDemo: backend.mode === 'demo' && role === 'professor',
+    canResetDemo: backend.mode === 'demo' && isStaff(role),
     resetDemo,
     readerStatus: reader.status,
     connectReader: () => void reader.connect(),

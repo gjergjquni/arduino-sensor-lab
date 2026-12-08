@@ -18,7 +18,8 @@ import { LabTrackReportsPage } from './pages/LabTrackReportsPage'
 import { LabTrackLabelsPage } from './pages/LabTrackLabelsPage'
 import { I18nProvider } from './components/I18nProvider'
 import { AuthProvider } from './components/auth/AuthProvider'
-import { AuthGate, RequireProfessor, RoleHome } from './components/auth/guards'
+import { AuthGate, RequireAdmin, RequireProfessor, RoleHome } from './components/auth/guards'
+import { SystemAdminPage } from './pages/SystemAdminPage'
 
 export default function App() {
   return (
@@ -37,6 +38,14 @@ export default function App() {
                 <Route path="projects" element={<ProjectsPage />} />
                 <Route path="projects/:id" element={<ProjectDetailPage />} />
                 <Route path="creators" element={<CreatorsPage />} />
+                <Route
+                  path="admin"
+                  element={
+                    <RequireAdmin>
+                      <SystemAdminPage />
+                    </RequireAdmin>
+                  }
+                />
                 <Route path="labtrack" element={<LabTrackLayout />}>
                   <Route index element={<LabTrackMapPage />} />
                   <Route path="map-2d" element={<LabTrackMapPage view="2d" />} />

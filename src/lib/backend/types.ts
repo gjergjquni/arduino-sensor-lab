@@ -9,6 +9,11 @@ export type AuthErrorCode =
   | 'weak_password'
   | 'missing_name'
   | 'google_unavailable'
+  | 'forbidden'
+  | 'last_admin'
+  | 'not_supported'
+  | 'code_too_short'
+  | 'invalid_domain'
   | 'unknown'
 
 export class AuthError extends Error {
@@ -38,6 +43,37 @@ export interface SignUpResult {
   needsConfirmation: boolean
 }
 
+export interface AppSettings {
+  professorCode: string
+  /** e.g. "uni-pr.edu"; empty accepts any email. */
+  allowedEmailDomain: string
+}
+
+export interface NewUserInput {
+  email: string
+  password: string
+  firstName: string
+  lastName: string
+  role: Role
+}
+
+export interface UserPatch {
+  firstName?: string
+  lastName?: string
+  role?: Role
+}
+
+/** Admin-only operations. The server refuses them for anyone else. */
+export interface AdminApi {
+  createUser(input: NewUserInput): Promise<Profile>
+  updateUser(id: string, patch: UserPatch): Promise<Profile>
+  setPassword(id: string, password: string): Promise<void>
+  /** Removes the account and every event it created. */
+  deleteUser(id: string): Promise<void>
+  getSettings(): Promise<AppSettings>
+  updateSettings(settings: AppSettings): Promise<void>
+}
+
 export interface Backend {
   mode: 'demo' | 'supabase' | 'php'
 
@@ -49,8 +85,10 @@ export interface Backend {
   signInWithGoogle(intent: GoogleIntent): Promise<void>
   signOut(): Promise<void>
 
-  /** Professors see everyone; students see themselves and the professors. */
+  /** Professors and admins see everyone; students see themselves and the staff. */
   listProfiles(): Promise<Profile[]>
+
+  admin: AdminApi
 
   loadEvents(): Promise<LabEvent[]>
   appendEvents(events: LabEvent[]): Promise<void>

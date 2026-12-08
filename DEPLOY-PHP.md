@@ -30,12 +30,30 @@ Aplikacioni është **React (frontend) + PHP API + MySQL**.
 
 | Roli | Email | Fjalëkalimi |
 |------|-------|-------------|
+| Admin | admin@uni-pr.edu | demo1234 |
 | Profesoreshë | profesoresha@uni-pr.edu | demo1234 |
 | Student | jeta.krasniqi@uni-pr.edu | demo1234 |
 | Student | armele.thaci@uni-pr.edu | demo1234 |
 | Student | gjergj.cuni@uni-pr.edu | demo1234 |
 
-Kodi për regjistrim profesoreshe: `PROF-2026` (ndryshohet në tabelën `app_settings`).
+Kodi për regjistrim profesoreshe: `PROF-2026`.
+
+### Roli Admin
+
+Admini ka gjithçka që ka profesori, plus faqen **Admin** (`/admin`):
+
+- shton, riemëron dhe fshin përdorues, u ndryshon rolin (student / profesor / admin) dhe u vendos fjalëkalim të ri
+- ndryshon kodin e profesorit dhe domenin e lejuar të email-it (p.sh. `uni-pr.edu`)
+- shkarkon kopje rezervë (JSON) të përdoruesve dhe ngjarjeve
+
+Rregulla: sistemi mban gjithmonë të paktën një admin, admini nuk mund ta fshijë apo ta ulë veten, dhe adminët
+mund të hyjnë edhe kur domeni i email-it është i kufizuar. Kur fshihet një përdorues, historiku i huazimeve mbetet.
+Admin nuk mund të krijohet me regjistrim; vetëm një admin tjetër mund ta japë këtë rol.
+
+**Pas instalimit:** hyr si `admin@uni-pr.edu` dhe ndrysho menjëherë fjalëkalimin e tij dhe kodin e profesorit.
+
+Nëse e ke importuar `database.sql` para se të ekzistonte roli admin, importoje përsëri (ose fshij tabelat më parë),
+që të shtohet roli dhe llogaria e adminit.
 
 ## Google Sign-In
 

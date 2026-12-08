@@ -1,5 +1,5 @@
 import type { LabEvent, Profile } from '../../types/labtrack'
-import { AuthError, type Backend, type GoogleIntent, type SignUpInput } from './types'
+import { AuthError, type AppSettings, type Backend, type GoogleIntent, type SignUpInput } from './types'
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') || '/api'
 
@@ -40,6 +40,11 @@ function mapError(code: string, message?: string): AuthError {
     'weak_password',
     'missing_name',
     'google_unavailable',
+    'forbidden',
+    'last_admin',
+    'not_supported',
+    'code_too_short',
+    'invalid_domain',
     'unknown',
   ]
   const matched = known.includes(code as AuthError['code']) ? (code as AuthError['code']) : 'unknown'
@@ -106,6 +111,37 @@ export function createPhpBackend(): Backend {
     async listProfiles() {
       const data = await api<{ profiles: Profile[] }>('/profiles')
       return data.profiles
+    },
+
+    // POST only: some shared hosts block PUT and DELETE.
+    admin: {
+      async createUser(input) {
+        const data = await api<{ profile: Profile }>('/admin/users/create', {
+          method: 'POST',
+          body: JSON.stringify(input),
+        })
+        return data.profile
+      },
+      async updateUser(id, patch) {
+        const data = await api<{ profile: Profile }>('/admin/users/update', {
+          method: 'POST',
+          body: JSON.stringify({ id, ...patch }),
+        })
+        return data.profile
+      },
+      async setPassword(id, password) {
+        await api('/admin/users/password', { method: 'POST', body: JSON.stringify({ id, password }) })
+      },
+      async deleteUser(id) {
+        await api('/admin/users/delete', { method: 'POST', body: JSON.stringify({ id }) })
+      },
+      async getSettings() {
+        const data = await api<{ settings: AppSettings }>('/admin/settings')
+        return data.settings
+      },
+      async updateSettings(settings) {
+        await api('/admin/settings', { method: 'POST', body: JSON.stringify(settings) })
+      },
     },
 
     async loadEvents() {

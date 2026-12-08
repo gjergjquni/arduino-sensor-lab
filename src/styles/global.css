@@ -1173,6 +1173,102 @@ p {
   margin-top: 1rem;
 }
 
+/* System admin */
+.sys-head h1 {
+  margin: 0 0 0.25rem;
+}
+
+.sys-head {
+  margin-bottom: 1rem;
+}
+
+.sys-page .lt-stats {
+  margin-bottom: 1rem;
+}
+
+.sys-users-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.sys-users-head h2 {
+  margin: 0;
+}
+
+.sys-users-head .search-input {
+  max-width: 320px;
+}
+
+.sys-table td {
+  vertical-align: middle;
+}
+
+.sys-you {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--teal-600);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sys-role {
+  min-width: 8.5rem;
+}
+
+.sys-role-admin {
+  border-color: #c4b5fd;
+  background: #f5f3ff;
+}
+
+.sys-role-professor {
+  border-color: #99d8db;
+  background: #effafa;
+}
+
+.sys-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.sys-edit .search-input {
+  width: 9rem;
+}
+
+.btn.sys-danger {
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.btn.sys-danger:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.sys-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.sys-grid > div > .panel + .panel {
+  margin-top: 1rem;
+}
+
+@media (min-width: 960px) {
+  .sys-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
 .lt-head {
   display: flex;
   flex-wrap: wrap;

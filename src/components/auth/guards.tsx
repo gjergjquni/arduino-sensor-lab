@@ -5,6 +5,7 @@ import { useI18n } from '../../hooks/useI18n'
 import { LabTrackProvider } from '../labtrack/LabTrackProvider'
 import { LandingPage } from '../../pages/LandingPage'
 import { StudentHomePage } from '../../pages/StudentHomePage'
+import { isStaff } from '../../types/labtrack'
 
 /** Signed out: landing page at "/", everything else redirects there. */
 export function AuthGate() {
@@ -30,14 +31,22 @@ export function AuthGate() {
   )
 }
 
+/** Professors and admins. */
 export function RequireProfessor({ children }: { children: ReactNode }) {
   const { profile } = useAuth()
-  if (profile?.role !== 'professor') return <Navigate to="/" replace />
+  if (!isStaff(profile?.role)) return <Navigate to="/" replace />
+  return <>{children}</>
+}
+
+export function RequireAdmin({ children }: { children: ReactNode }) {
+  const { profile } = useAuth()
+  if (profile?.role !== 'admin') return <Navigate to="/" replace />
   return <>{children}</>
 }
 
 export function RoleHome() {
   const { profile } = useAuth()
+  if (profile?.role === 'admin') return <Navigate to="/admin" replace />
   if (profile?.role === 'professor') return <Navigate to="/labtrack/admin" replace />
   return <StudentHomePage />
 }

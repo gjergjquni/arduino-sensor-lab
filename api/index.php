@@ -43,6 +43,16 @@ try {
         $head === 'events' && $method === 'GET' => handle_events_list($pdo),
         $head === 'events' && $method === 'POST' => handle_events_append($pdo),
 
+        $head === 'admin' && ($parts[1] ?? '') === 'users' && $method === 'POST' => match ($parts[2] ?? '') {
+            'create' => handle_admin_create_user($pdo),
+            'update' => handle_admin_update_user($pdo),
+            'password' => handle_admin_set_password($pdo),
+            'delete' => handle_admin_delete_user($pdo),
+            default => fail('not_found', 404),
+        },
+        $head === 'admin' && ($parts[1] ?? '') === 'settings' && $method === 'GET' => handle_admin_get_settings($pdo),
+        $head === 'admin' && ($parts[1] ?? '') === 'settings' && $method === 'POST' => handle_admin_update_settings($pdo),
+
         default => fail('not_found', 404),
     };
 } catch (Throwable $e) {
@@ -62,7 +72,7 @@ function handle_me(PDO $pdo): never
         logout_user();
         respond(['profile' => null]);
     }
-    if (!email_allowed($pdo, $row['email'])) {
+    if ($row['role'] !== 'admin' && !email_allowed($pdo, $row['email'])) {
         logout_user();
         fail('domain_not_allowed', 403);
     }
@@ -77,12 +87,13 @@ function handle_sign_in(PDO $pdo): never
     if ($email === '' || $password === '') {
         fail('bad_credentials', 401);
     }
-    if (!email_allowed($pdo, $email)) {
-        fail('domain_not_allowed', 403);
-    }
     $user = find_profile_by_email($pdo, $email);
     if (!$user || empty($user['password_hash']) || !password_verify($password, $user['password_hash'])) {
         fail('bad_credentials', 401);
+    }
+    // Admins are exempt so a domain setting can never lock them out.
+    if ($user['role'] !== 'admin' && !email_allowed($pdo, $email)) {
+        fail('domain_not_allowed', 403);
     }
     login_user($user['id']);
     respond(['profile' => profile_row_to_api($user)]);
@@ -153,12 +164,12 @@ function handle_sign_out(): never
 function handle_profiles(PDO $pdo): never
 {
     $me = require_user($pdo);
-    if ($me['role'] === 'professor') {
+    if (is_staff($me['role'])) {
         $rows = $pdo->query('SELECT id, email, first_name, last_name, role FROM profiles ORDER BY last_name, first_name')->fetchAll();
     } else {
         $stmt = $pdo->prepare(
             "SELECT id, email, first_name, last_name, role FROM profiles
-             WHERE id = ? OR role = 'professor'
+             WHERE id = ? OR role IN ('professor', 'admin')
              ORDER BY last_name, first_name"
         );
         $stmt->execute([$me['id']]);
@@ -197,12 +208,12 @@ function handle_events_append(PDO $pdo): never
         fail('invalid_events', 422);
     }
 
-    $isProfessor = $me['role'] === 'professor';
+    $isStaff = is_staff($me['role']);
     foreach ($events as $ev) {
         if (!is_array($ev) || empty($ev['id']) || empty($ev['type']) || empty($ev['at'])) {
             fail('invalid_events', 422);
         }
-        if (!$isProfessor) {
+        if (!$isStaff) {
             $ok = ($ev['type'] ?? '') === 'loan_requested'
                 && ($ev['studentId'] ?? '') === $me['id']
                 && ($ev['by'] ?? '') === $me['id'];
@@ -352,8 +363,8 @@ function handle_google_callback(array $CONFIG, PDO $pdo): never
     if ($user) {
         $pdo->prepare('UPDATE profiles SET google_id = COALESCE(google_id, ?), first_name = IF(first_name="",?,first_name), last_name = IF(last_name="",?,last_name) WHERE id = ?')
             ->execute([$googleId, $first, $last, $user['id']]);
-        // Upgrade to professor only when they asked and code was valid
-        if ($role === 'professor' && $user['role'] !== 'professor') {
+        // Upgrade students to professor only when they asked and the code was valid
+        if ($role === 'professor' && $user['role'] === 'student') {
             $pdo->prepare("UPDATE profiles SET role = 'professor' WHERE id = ?")->execute([$user['id']]);
             $user['role'] = 'professor';
         }
@@ -384,6 +395,137 @@ function google_post(string $url, array $fields): array
     curl_close($ch);
     $data = json_decode((string)$raw, true);
     return is_array($data) ? $data : [];
+}
+
+// ---------- Admin ----------
+
+function valid_role(mixed $role): ?string
+{
+    return in_array($role, ['student', 'professor', 'admin'], true) ? $role : null;
+}
+
+function load_profile(PDO $pdo, string $id): array
+{
+    $stmt = $pdo->prepare('SELECT id, email, first_name, last_name, role FROM profiles WHERE id = ? LIMIT 1');
+    $stmt->execute([$id]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        fail('not_found', 404);
+    }
+    return $row;
+}
+
+function handle_admin_create_user(PDO $pdo): never
+{
+    require_admin($pdo);
+    $body = json_body();
+    $email = strtolower(trim((string)($body['email'] ?? '')));
+    $password = (string)($body['password'] ?? '');
+    $first = trim((string)($body['firstName'] ?? ''));
+    $last = trim((string)($body['lastName'] ?? ''));
+    $role = valid_role($body['role'] ?? 'student') ?? 'student';
+
+    if ($first === '' || $last === '') {
+        fail('missing_name', 422);
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        fail('bad_credentials', 422);
+    }
+    if (strlen($password) < 6) {
+        fail('weak_password', 422);
+    }
+    if (find_profile_by_email($pdo, $email)) {
+        fail('email_taken', 409);
+    }
+
+    $id = uuid_v4();
+    $pdo->prepare(
+        'INSERT INTO profiles (id, email, password_hash, first_name, last_name, role) VALUES (?, ?, ?, ?, ?, ?)'
+    )->execute([$id, $email, password_hash($password, PASSWORD_DEFAULT), $first, $last, $role]);
+    respond(['profile' => profile_row_to_api(load_profile($pdo, $id))], 201);
+}
+
+function handle_admin_update_user(PDO $pdo): never
+{
+    $me = require_admin($pdo);
+    $body = json_body();
+    $target = load_profile($pdo, (string)($body['id'] ?? ''));
+
+    $first = array_key_exists('firstName', $body) ? trim((string)$body['firstName']) : $target['first_name'];
+    $last = array_key_exists('lastName', $body) ? trim((string)$body['lastName']) : $target['last_name'];
+    if ($first === '' || $last === '') {
+        fail('missing_name', 422);
+    }
+
+    $role = $target['role'];
+    if (array_key_exists('role', $body)) {
+        $role = valid_role($body['role']) ?? fail('invalid_role', 422);
+    }
+    if ($role !== $target['role']) {
+        // Admins cannot demote themselves, and the system always keeps one admin.
+        if ($target['id'] === $me['id'] || ($target['role'] === 'admin' && count_admins($pdo) <= 1)) {
+            fail('last_admin', 409);
+        }
+    }
+
+    $pdo->prepare('UPDATE profiles SET first_name = ?, last_name = ?, role = ? WHERE id = ?')
+        ->execute([$first, $last, $role, $target['id']]);
+    respond(['profile' => profile_row_to_api(load_profile($pdo, $target['id']))]);
+}
+
+function handle_admin_set_password(PDO $pdo): never
+{
+    require_admin($pdo);
+    $body = json_body();
+    $target = load_profile($pdo, (string)($body['id'] ?? ''));
+    $password = (string)($body['password'] ?? '');
+    if (strlen($password) < 6) {
+        fail('weak_password', 422);
+    }
+    $pdo->prepare('UPDATE profiles SET password_hash = ? WHERE id = ?')
+        ->execute([password_hash($password, PASSWORD_DEFAULT), $target['id']]);
+    respond(['ok' => true]);
+}
+
+function handle_admin_delete_user(PDO $pdo): never
+{
+    $me = require_admin($pdo);
+    $body = json_body();
+    $target = load_profile($pdo, (string)($body['id'] ?? ''));
+    if ($target['id'] === $me['id'] || ($target['role'] === 'admin' && count_admins($pdo) <= 1)) {
+        fail('last_admin', 409);
+    }
+    // Events keep their history; the foreign keys set the person to NULL.
+    $pdo->prepare('DELETE FROM profiles WHERE id = ?')->execute([$target['id']]);
+    respond(['ok' => true]);
+}
+
+function handle_admin_get_settings(PDO $pdo): never
+{
+    require_admin($pdo);
+    respond([
+        'settings' => [
+            'professorCode' => setting($pdo, 'professor_code', 'PROF-2026'),
+            'allowedEmailDomain' => setting($pdo, 'allowed_email_domain', ''),
+        ],
+    ]);
+}
+
+function handle_admin_update_settings(PDO $pdo): never
+{
+    require_admin($pdo);
+    $body = json_body();
+    $code = trim((string)($body['professorCode'] ?? ''));
+    $domain = ltrim(strtolower(trim((string)($body['allowedEmailDomain'] ?? ''))), '@');
+    if (strlen($code) < 4) {
+        fail('code_too_short', 422);
+    }
+    if ($domain !== '' && !preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $domain)) {
+        fail('invalid_domain', 422);
+    }
+    set_setting($pdo, 'professor_code', $code);
+    set_setting($pdo, 'allowed_email_domain', $domain);
+    respond(['ok' => true]);
 }
 
 function google_get(string $url, string $accessToken): array

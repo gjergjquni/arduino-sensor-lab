@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLabTrack } from '../../hooks/useLabTrack'
 import { getZone, zones } from '../../data/labtrack/zones'
 import { pick, type TKey } from '../../data/labtrack/i18n'
-import type { StationMode } from '../../types/labtrack'
+import { isStaff, type StationMode } from '../../types/labtrack'
 import type { ReaderStatus } from '../../hooks/useRfidReader'
 import { CameraScanner } from './CameraScanner'
 
@@ -41,7 +41,7 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
   const zone = zoneId ? getZone(zoneId) : undefined
   const help = auditMode ? 'mode_audit_help' : stationModes.find((m) => m.mode === mode)?.help
 
-  if (role !== 'professor') {
+  if (!isStaff(role)) {
     return (
       <section className="panel lt-scan">
         <h2>{t('scan_title')}</h2>

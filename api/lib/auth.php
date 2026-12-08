@@ -55,6 +55,25 @@ function require_user(PDO $pdo): array
     return $row;
 }
 
+function require_admin(PDO $pdo): array
+{
+    $me = require_user($pdo);
+    if ($me['role'] !== 'admin') {
+        fail('forbidden', 403);
+    }
+    return $me;
+}
+
+function is_staff(string $role): bool
+{
+    return $role === 'professor' || $role === 'admin';
+}
+
+function count_admins(PDO $pdo): int
+{
+    return (int)$pdo->query("SELECT COUNT(*) FROM profiles WHERE role = 'admin'")->fetchColumn();
+}
+
 function find_profile_by_email(PDO $pdo, string $email): ?array
 {
     $stmt = $pdo->prepare('SELECT * FROM profiles WHERE email = ? LIMIT 1');

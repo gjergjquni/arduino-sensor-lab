@@ -6,7 +6,7 @@ import { getZone } from '../data/labtrack/zones'
 import { isPlaceholderTag } from '../data/labtrack/equipment'
 import { formatDate, formatDateTime, pick, type TKey } from '../data/labtrack/i18n'
 import { eventsForItem, openLoanFor, returnedLate } from '../lib/labtrack'
-import type { LabEvent, ScanSource } from '../types/labtrack'
+import { isStaff, type LabEvent, type ScanSource } from '../types/labtrack'
 
 const sourceKey: Record<ScanSource, TKey> = {
   reader: 'src_reader',
@@ -18,7 +18,7 @@ const sourceKey: Record<ScanSource, TKey> = {
 export function LabTrackItemPage() {
   const { id } = useParams()
   const { t, lang, tags, sightings, loans, events, role, me, nameOf, requests } = useLabTrack()
-  const isProfessor = role === 'professor'
+  const isProfessor = isStaff(role)
   const item = [...tags.values()].find((e) => e.id === id)
 
   if (!item) {

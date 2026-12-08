@@ -72,6 +72,14 @@ function setting(PDO $pdo, string $key, string $default = ''): string
     return $row ? (string)$row['setting_value'] : $default;
 }
 
+function set_setting(PDO $pdo, string $key, string $value): void
+{
+    $pdo->prepare(
+        'INSERT INTO app_settings (setting_key, setting_value) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+    )->execute([$key, $value]);
+}
+
 function email_allowed(PDO $pdo, string $email): bool
 {
     $domain = strtolower(trim(setting($pdo, 'allowed_email_domain', '')));

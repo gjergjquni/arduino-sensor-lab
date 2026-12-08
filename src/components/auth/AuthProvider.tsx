@@ -67,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const me = prev.find((p) => p.id === profile?.id)
         return me && !all.some((p) => p.id === me.id) ? [me, ...all] : all
       })
+      // An admin may have just renamed themselves.
+      setProfile((prev) => all.find((p) => p.id === prev?.id) ?? prev)
     } catch {
       // Keep the current list; names fall back to a generic label.
     }

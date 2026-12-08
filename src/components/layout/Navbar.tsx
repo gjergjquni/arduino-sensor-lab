@@ -4,7 +4,7 @@ import { useProgress } from '../../hooks/useProgress'
 import { useAuth } from '../../hooks/useAuth'
 import { useI18n } from '../../hooks/useI18n'
 import type { TKey } from '../../data/labtrack/i18n'
-import type { Lang } from '../../types/labtrack'
+import { isStaff, type Lang, type Role } from '../../types/labtrack'
 
 interface NavItem {
   to: string
@@ -32,13 +32,29 @@ const professorLinks: NavItem[] = [
   { to: '/learn', label: 'nav_learn', end: true },
 ]
 
+const adminLinks: NavItem[] = [
+  { to: '/admin', label: 'nav_system' },
+  { to: '/labtrack/admin', label: 'nav_dashboard' },
+  { to: '/labtrack', label: 'nav_map', end: true },
+  { to: '/labtrack/audit', label: 'nav_audit' },
+  { to: '/labtrack/reports', label: 'nav_reports' },
+  { to: '/labtrack/labels', label: 'nav_labels' },
+]
+
+const roleLabel: Record<Role, TKey> = {
+  student: 'role_student',
+  professor: 'role_professor',
+  admin: 'role_admin',
+}
+
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const { percent } = useProgress()
   const { profile, signOut } = useAuth()
   const { t, lang, setLang } = useI18n()
-  const isProfessor = profile?.role === 'professor'
-  const links = isProfessor ? professorLinks : studentLinks
+  const isProfessor = isStaff(profile?.role)
+  const links =
+    profile?.role === 'admin' ? adminLinks : profile?.role === 'professor' ? professorLinks : studentLinks
   const close = () => setOpen(false)
 
   return (
@@ -98,7 +114,7 @@ export function Navbar() {
                 </span>
                 <span className="nav-user-text">
                   <strong>{profile.firstName}</strong>
-                  <small>{isProfessor ? t('role_professor') : t('role_student')}</small>
+                  <small>{t(roleLabel[profile.role])}</small>
                 </span>
               </span>
             )}

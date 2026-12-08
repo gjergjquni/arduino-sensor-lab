@@ -1,13 +1,14 @@
-import type { LabEvent, Profile } from '../../types/labtrack'
+import { isStaff, type LabEvent, type Profile } from '../../types/labtrack'
 import { demoAccounts, type DemoAccount } from '../../data/labtrack/people'
 import { buildSeedEvents } from '../../data/labtrack/seed'
-import { DEMO_PROFESSOR_CODE, emailAllowed } from './config'
-import { AuthError, type Backend } from './types'
+import { ALLOWED_EMAIL_DOMAIN, DEMO_PROFESSOR_CODE } from './config'
+import { AuthError, type AppSettings, type Backend, type NewUserInput } from './types'
 import { newId } from '../labtrack'
 
 const USERS_KEY = 'asl-demo-users-v1'
 const SESSION_KEY = 'asl-demo-session-v1'
 const EVENTS_KEY = 'asl-labtrack-v2'
+const SETTINGS_KEY = 'asl-demo-settings-v1'
 
 function read<T>(key: string, fallback: () => T): T {
   try {
@@ -22,8 +23,24 @@ function write(key: string, value: unknown) {
   localStorage.setItem(key, JSON.stringify(value))
 }
 
-const users = () => read<DemoAccount[]>(USERS_KEY, () => demoAccounts)
+/** Browsers that saved the user list before admins existed still get the demo admin. */
+function users(): DemoAccount[] {
+  const list = read<DemoAccount[]>(USERS_KEY, () => demoAccounts)
+  if (list.some((u) => u.role === 'admin')) return list
+  const admin = demoAccounts.find((u) => u.role === 'admin')
+  return admin && !list.some((u) => u.id === admin.id || u.email === admin.email) ? [admin, ...list] : list
+}
 const events = () => read<LabEvent[]>(EVENTS_KEY, () => buildSeedEvents())
+const settings = () =>
+  read<AppSettings>(SETTINGS_KEY, () => ({
+    professorCode: DEMO_PROFESSOR_CODE,
+    allowedEmailDomain: ALLOWED_EMAIL_DOMAIN,
+  }))
+
+function emailAllowed(email: string): boolean {
+  const domain = settings().allowedEmailDomain.trim().toLowerCase()
+  return !domain || email.trim().toLowerCase().endsWith(`@${domain}`)
+}
 
 function toProfile(u: DemoAccount): Profile {
   return { id: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, role: u.role }
@@ -32,6 +49,21 @@ function toProfile(u: DemoAccount): Profile {
 function currentUser(): DemoAccount | undefined {
   const id = read<string | null>(SESSION_KEY, () => null)
   return id ? users().find((u) => u.id === id) : undefined
+}
+
+function requireAdmin(): DemoAccount {
+  const me = currentUser()
+  if (me?.role !== 'admin') throw new AuthError('forbidden')
+  return me
+}
+
+function validateNewUser(input: NewUserInput, all: DemoAccount[]): string {
+  const email = input.email.trim().toLowerCase()
+  if (!input.firstName.trim() || !input.lastName.trim()) throw new AuthError('missing_name')
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AuthError('bad_credentials')
+  if (input.password.length < 6) throw new AuthError('weak_password')
+  if (all.some((u) => u.email.toLowerCase() === email)) throw new AuthError('email_taken')
+  return email
 }
 
 /**
@@ -43,7 +75,7 @@ export function createDemoBackend(): Backend {
   const notifyAuth = () => authListeners.forEach((cb) => cb())
 
   window.addEventListener('storage', (e) => {
-    if (e.key === SESSION_KEY) notifyAuth()
+    if (e.key === SESSION_KEY || e.key === USERS_KEY) notifyAuth()
   })
 
   return {
@@ -51,7 +83,12 @@ export function createDemoBackend(): Backend {
 
     async getCurrentProfile() {
       const u = currentUser()
-      return u ? toProfile(u) : null
+      if (!u) return null
+      if (u.role !== 'admin' && !emailAllowed(u.email)) {
+        localStorage.removeItem(SESSION_KEY)
+        throw new AuthError('domain_not_allowed')
+      }
+      return toProfile(u)
     },
 
     onAuthChange(callback) {
@@ -62,27 +99,27 @@ export function createDemoBackend(): Backend {
     async signIn(email, password) {
       const u = users().find((x) => x.email.toLowerCase() === email.trim().toLowerCase())
       if (!u || u.password !== password) throw new AuthError('bad_credentials')
+      // Admins are exempt so a domain setting can never lock them out.
+      if (u.role !== 'admin' && !emailAllowed(u.email)) throw new AuthError('domain_not_allowed')
       write(SESSION_KEY, u.id)
       notifyAuth()
     },
 
     async signUp(input) {
-      const email = input.email.trim().toLowerCase()
-      if (!input.firstName.trim() || !input.lastName.trim()) throw new AuthError('missing_name')
-      if (!emailAllowed(email)) throw new AuthError('domain_not_allowed')
-      if (input.password.length < 6) throw new AuthError('weak_password')
-      if (input.role === 'professor' && input.professorCode?.trim() !== DEMO_PROFESSOR_CODE) {
+      if (!emailAllowed(input.email)) throw new AuthError('domain_not_allowed')
+      const role = input.role === 'professor' ? 'professor' : 'student'
+      if (role === 'professor' && input.professorCode?.trim() !== settings().professorCode) {
         throw new AuthError('bad_professor_code')
       }
       const all = users()
-      if (all.some((u) => u.email.toLowerCase() === email)) throw new AuthError('email_taken')
+      const email = validateNewUser({ ...input, role }, all)
       const account: DemoAccount = {
         id: newId('demo-user'),
         email,
         password: input.password,
         firstName: input.firstName.trim(),
         lastName: input.lastName.trim(),
-        role: input.role,
+        role,
       }
       write(USERS_KEY, [...all, account])
       write(SESSION_KEY, account.id)
@@ -103,7 +140,89 @@ export function createDemoBackend(): Backend {
       const me = currentUser()
       if (!me) return []
       const all = users().map(toProfile)
-      return me.role === 'professor' ? all : all.filter((p) => p.role === 'professor' || p.id === me.id)
+      return isStaff(me.role) ? all : all.filter((p) => isStaff(p.role) || p.id === me.id)
+    },
+
+    admin: {
+      async createUser(input) {
+        requireAdmin()
+        const all = users()
+        const email = validateNewUser(input, all)
+        const account: DemoAccount = {
+          id: newId('demo-user'),
+          email,
+          password: input.password,
+          firstName: input.firstName.trim(),
+          lastName: input.lastName.trim(),
+          role: input.role,
+        }
+        write(USERS_KEY, [...all, account])
+        return toProfile(account)
+      },
+
+      async updateUser(id, patch) {
+        const me = requireAdmin()
+        const all = users()
+        const target = all.find((u) => u.id === id)
+        if (!target) throw new AuthError('unknown')
+        if (patch.role && patch.role !== target.role) {
+          if (target.id === me.id) throw new AuthError('last_admin')
+          if (target.role === 'admin' && all.filter((u) => u.role === 'admin').length <= 1) {
+            throw new AuthError('last_admin')
+          }
+        }
+        const firstName = patch.firstName?.trim() ?? target.firstName
+        const lastName = patch.lastName?.trim() ?? target.lastName
+        if (!firstName || !lastName) throw new AuthError('missing_name')
+        const updated: DemoAccount = { ...target, firstName, lastName, role: patch.role ?? target.role }
+        write(
+          USERS_KEY,
+          all.map((u) => (u.id === id ? updated : u)),
+        )
+        return toProfile(updated)
+      },
+
+      async setPassword(id, password) {
+        requireAdmin()
+        if (password.length < 6) throw new AuthError('weak_password')
+        const all = users()
+        if (!all.some((u) => u.id === id)) throw new AuthError('unknown')
+        write(
+          USERS_KEY,
+          all.map((u) => (u.id === id ? { ...u, password } : u)),
+        )
+      },
+
+      async deleteUser(id) {
+        const me = requireAdmin()
+        if (id === me.id) throw new AuthError('last_admin')
+        const all = users()
+        const target = all.find((u) => u.id === id)
+        if (!target) return
+        if (target.role === 'admin' && all.filter((u) => u.role === 'admin').length <= 1) {
+          throw new AuthError('last_admin')
+        }
+        write(
+          USERS_KEY,
+          all.filter((u) => u.id !== id),
+        )
+      },
+
+      async getSettings() {
+        requireAdmin()
+        return settings()
+      },
+
+      async updateSettings(next) {
+        requireAdmin()
+        const professorCode = next.professorCode.trim()
+        const allowedEmailDomain = next.allowedEmailDomain.trim().toLowerCase().replace(/^@/, '')
+        if (professorCode.length < 4) throw new AuthError('code_too_short')
+        if (allowedEmailDomain && !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(allowedEmailDomain)) {
+          throw new AuthError('invalid_domain')
+        }
+        write(SETTINGS_KEY, { professorCode, allowedEmailDomain })
+      },
     },
 
     async loadEvents() {
@@ -114,8 +233,7 @@ export function createDemoBackend(): Backend {
       const me = currentUser()
       if (!me) throw new Error('Not signed in')
       const allowed =
-        me.role === 'professor' ||
-        newEvents.every((ev) => ev.type === 'loan_requested' && ev.studentId === me.id)
+        isStaff(me.role) || newEvents.every((ev) => ev.type === 'loan_requested' && ev.studentId === me.id)
       if (!allowed) throw new Error('Not allowed')
       write(EVENTS_KEY, [...events(), ...newEvents])
     },

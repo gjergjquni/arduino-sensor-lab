@@ -41,8 +41,11 @@ writeFileSync(
    - Authorized redirect URI: {app_url}{api_base}/auth/google/callback
    - Vendos google_client_id dhe google_client_secret në config.php
 6. Hap faqen. Hyr me:
+   - admin@uni-pr.edu / demo1234 (Admin: menaxhon përdoruesit, rolet dhe cilësimet)
    - profesoresha@uni-pr.edu / demo1234 (kod profesoreshe: PROF-2026)
    - ose regjistro studentë të rinj
+7. E RËNDËSISHME: menjëherë pas instalimit hyr si admin, hap faqen "Admin" dhe
+   ndrysho fjalëkalimin e adminit dhe kodin e profesorit.
 
 Kërkesa: PHP 8.1+, MySQL/MariaDB, Apache me mod_rewrite (ose Nginx ekuivalent).
 `,
