@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getProjectById } from '../data/projects'
 import { CodeBlock } from '../components/sensors/CodeBlock'
 import { useProgress } from '../hooks/useProgress'
+import { lessons } from '../sim/lessons'
 
 export function ProjectDetailPage() {
   const { id } = useParams()
@@ -22,6 +23,7 @@ export function ProjectDetailPage() {
   }
 
   const done = progress.completedProjects.includes(project.id)
+  const simLesson = lessons.find((l) => l.projectId === project.id)
 
   return (
     <div className="container detail-hero">
@@ -36,6 +38,11 @@ export function ProjectDetailPage() {
       <button type="button" className="btn btn-secondary btn-sm" onClick={() => toggleProject(project.id)}>
         {done ? '✓ Shënuar si përfunduar' : 'Shëno si përfunduar'}
       </button>
+      {simLesson && (
+        <Link className="btn btn-primary btn-sm" style={{ marginLeft: '0.5rem' }} to={`/simulator/${simLesson.id}`}>
+          🧪 Provoje në simulatorin 3D
+        </Link>
+      )}
 
       <div className="detail-layout" style={{ marginTop: '1.25rem' }}>
         <div>

@@ -20,6 +20,8 @@ import { I18nProvider } from './components/I18nProvider'
 import { AuthProvider } from './components/auth/AuthProvider'
 import { AuthGate, RequireAdmin, RequireProfessor, RoleHome } from './components/auth/guards'
 import { SystemAdminPage } from './pages/SystemAdminPage'
+import { SimulatorPage } from './pages/SimulatorPage'
+import { SimulatorLessonPage } from './pages/SimulatorLessonPage'
 
 export default function App() {
   return (
@@ -37,6 +39,8 @@ export default function App() {
                 <Route path="learn/flashcards" element={<FlashcardsPage />} />
                 <Route path="projects" element={<ProjectsPage />} />
                 <Route path="projects/:id" element={<ProjectDetailPage />} />
+                <Route path="simulator" element={<SimulatorPage />} />
+                <Route path="simulator/:id" element={<SimulatorLessonPage />} />
                 <Route path="creators" element={<CreatorsPage />} />
                 <Route
                   path="admin"
