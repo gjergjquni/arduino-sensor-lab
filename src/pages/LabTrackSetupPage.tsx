@@ -503,66 +503,123 @@ function ModeButton({
 
 // ---------- Static steps ----------
 
+type Part = {
+  img: string[]
+  name: [string, string]
+  qty: string
+  note: [string, string]
+}
+
+/** Pictures live in public/parts (KY-012 reuses the sensor library photo). */
+const parts: Part[] = [
+  {
+    img: ['/parts/arduino-uno.jpg'],
+    name: ['Arduino Uno (+ kabllo USB A–B)', 'Arduino Uno (+ USB A–B cable)'],
+    qty: '1',
+    note: ['Funksionon edhe një klon (CH340).', 'A clone (CH340) works too.'],
+  },
+  {
+    img: ['/parts/rc522.svg'],
+    name: ['Moduli RC522 (pllaka blu)', 'RC522 module (blue board)'],
+    qty: '1',
+    note: [
+      '13.56 MHz. Zakonisht vjen me kartën e bardhë dhe etiketën blu.',
+      '13.56 MHz. It usually comes with the white card and the blue tag.',
+    ],
+  },
+  {
+    img: ['/parts/mifare-card.svg'],
+    name: ['Karta e bardhë (MIFARE)', 'White card (MIFARE)'],
+    qty: '1',
+    note: ['Do të shënojë raftin.', 'It will mark the shelf.'],
+  },
+  {
+    img: ['/parts/key-fob.svg'],
+    name: ['Etiketa blu (çelës)', 'Blue tag (key fob)'],
+    qty: '1',
+    note: ['Do të shënojë pajisjen.', 'It will mark the item.'],
+  },
+  {
+    img: ['/parts/jumper-wires.svg'],
+    name: ['Tela jumper mashkull–femër', 'Male–female jumper wires'],
+    qty: '7',
+    note: [
+      'Nëse pinat e RC522 nuk janë salduar, duhen salduar më parë (ose përdor tela femër–femër me pinat e salduar).',
+      'If the RC522 header pins are not soldered, solder them first.',
+    ],
+  },
+  {
+    img: ['/sensors/ky-012.png'],
+    name: ['Buzzer KY-012 (opsional)', 'KY-012 buzzer (optional)'],
+    qty: '1',
+    note: [
+      'Bën bip te çdo skanim dhe alarm te vonesat. Nga kiti i sensorëve.',
+      'Beeps on every scan and alarms on overdue items. From the sensor kit.',
+    ],
+  },
+  {
+    img: ['/parts/red-led.svg'],
+    name: ['LED i kuq + rezistor 220 Ω (opsional)', 'Red LED + 220 Ω resistor (optional)'],
+    qty: '1',
+    note: ['Ndizet bashkë me alarmin.', 'Lights up with the alarm.'],
+  },
+  {
+    img: ['/parts/laptop.svg'],
+    name: ['Laptop me Chrome ose Edge', 'Laptop with Chrome or Edge'],
+    qty: '1',
+    note: [
+      'Firefox dhe Safari nuk e kanë Web Serial: lexuesi nuk lidhet aty.',
+      'Firefox and Safari do not have Web Serial: the reader will not connect there.',
+    ],
+  },
+  {
+    img: ['/parts/tape-bag.svg'],
+    name: ['Shirit dyanësh, qeskë me zinxhir', 'Double-sided tape, zip bag'],
+    qty: '—',
+    note: [
+      'Për kartën te rafti dhe etiketën te pajisja.',
+      'For the card on the shelf and the tag on the item.',
+    ],
+  },
+]
+
 function PartsStep({ lang }: { lang: Lang }) {
   const L = (sq: string, en: string) => (lang === 'en' ? en : sq)
   return (
     <>
-      <table className="pin-table rfid-table">
+      <table className="pin-table rfid-table rfid-parts">
         <thead>
           <tr>
+            <th>{L('Si duket', 'Looks like')}</th>
             <th>{L('Pjesa', 'Part')}</th>
             <th>{L('Sa', 'Qty')}</th>
             <th>{L('Shënim', 'Note')}</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Arduino Uno (+ {L('kabllo USB A–B', 'USB A–B cable')})</td>
-            <td>1</td>
-            <td>{L('Funksionon edhe një klon (CH340).', 'A clone (CH340) works too.')}</td>
-          </tr>
-          <tr>
-            <td>{L('Moduli RC522 (pllaka blu)', 'RC522 module (blue board)')}</td>
-            <td>1</td>
-            <td>{L('13.56 MHz. Zakonisht vjen me kartën e bardhë dhe etiketën blu.', '13.56 MHz. It usually comes with the white card and the blue tag.')}</td>
-          </tr>
-          <tr>
-            <td>{L('Karta e bardhë (MIFARE)', 'White card (MIFARE)')}</td>
-            <td>1</td>
-            <td>{L('Do të shënojë raftin.', 'It will mark the shelf.')}</td>
-          </tr>
-          <tr>
-            <td>{L('Etiketa blu (çelës)', 'Blue tag (key fob)')}</td>
-            <td>1</td>
-            <td>{L('Do të shënojë pajisjen.', 'It will mark the item.')}</td>
-          </tr>
-          <tr>
-            <td>{L('Tela jumper mashkull–femër', 'Male–female jumper wires')}</td>
-            <td>7</td>
-            <td>{L('Nëse pinat e RC522 nuk janë salduar, duhen salduar më parë (ose përdor tela femër–femër me pinat e salduar).', 'If the RC522 header pins are not soldered, solder them first.')}</td>
-          </tr>
-          <tr>
-            <td>{L('Buzzer KY-012 (opsional)', 'KY-012 buzzer (optional)')}</td>
-            <td>1</td>
-            <td>{L('Bën bip te çdo skanim dhe alarm te vonesat. Nga kiti i sensorëve.', 'Beeps on every scan and alarms on overdue items. From the sensor kit.')}</td>
-          </tr>
-          <tr>
-            <td>{L('LED i kuq + rezistor 220 Ω (opsional)', 'Red LED + 220 Ω resistor (optional)')}</td>
-            <td>1</td>
-            <td>{L('Ndizet bashkë me alarmin.', 'Lights up with the alarm.')}</td>
-          </tr>
-          <tr>
-            <td>{L('Laptop me Chrome ose Edge', 'Laptop with Chrome or Edge')}</td>
-            <td>1</td>
-            <td>{L('Firefox dhe Safari nuk e kanë Web Serial: lexuesi nuk lidhet aty.', 'Firefox and Safari do not have Web Serial: the reader will not connect there.')}</td>
-          </tr>
-          <tr>
-            <td>{L('Shirit dyanësh, qeskë me zinxhir', 'Double-sided tape, zip bag')}</td>
-            <td>—</td>
-            <td>{L('Për kartën te rafti dhe etiketën te pajisja.', 'For the card on the shelf and the tag on the item.')}</td>
-          </tr>
+          {parts.map((p) => {
+            const name = L(p.name[0], p.name[1])
+            return (
+              <tr key={p.img[0]}>
+                <td className="rfid-part-img">
+                  {p.img.map((src) => (
+                    <img key={src} src={src} alt={name} loading="lazy" />
+                  ))}
+                </td>
+                <td>{name}</td>
+                <td>{p.qty}</td>
+                <td>{L(p.note[0], p.note[1])}</td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
+      <p className="muted" style={{ fontSize: '0.8rem' }}>
+        {L(
+          'Foto e Arduino Uno: SparkFun Electronics, Wikimedia Commons, CC BY 2.0. Figurat e tjera janë vizatime të thjeshta.',
+          'Arduino Uno photo: SparkFun Electronics, Wikimedia Commons, CC BY 2.0. The other pictures are simple drawings.',
+        )}
+      </p>
       <p className="muted">
         {L(
           'Kujdes: etiketat 125 kHz (EM4100, shpesh të verdha ose të zeza “125KHz”) nuk lexohen nga RC522. Kur të blini më shumë, kërkoni “MIFARE Classic 1K” ose “NTAG213/215”, 13.56 MHz.',

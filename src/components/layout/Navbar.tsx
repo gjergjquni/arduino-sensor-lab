@@ -25,6 +25,7 @@ const studentLinks: NavItem[] = [
 
 const professorLinks: NavItem[] = [
   { to: '/labtrack/admin', label: 'nav_dashboard' },
+  { to: '/labtrack/counter', label: 'nav_counter' },
   { to: '/labtrack', label: 'nav_map', end: true },
   { to: '/labtrack/audit', label: 'nav_audit' },
   { to: '/labtrack/reports', label: 'nav_reports' },
@@ -38,6 +39,7 @@ const professorLinks: NavItem[] = [
 const adminLinks: NavItem[] = [
   { to: '/admin', label: 'nav_system' },
   { to: '/labtrack/admin', label: 'nav_dashboard' },
+  { to: '/labtrack/counter', label: 'nav_counter' },
   { to: '/labtrack', label: 'nav_map', end: true },
   { to: '/labtrack/audit', label: 'nav_audit' },
   { to: '/labtrack/reports', label: 'nav_reports' },

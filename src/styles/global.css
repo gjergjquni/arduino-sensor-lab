@@ -3238,3 +3238,187 @@ p {
   letter-spacing: 0.02em;
   color: var(--teal-800);
 }
+
+/* ---------- RFID setup: part pictures ---------- */
+.rfid-part-img {
+  white-space: nowrap;
+}
+
+.rfid-part-img img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  vertical-align: middle;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.rfid-part-img img + img {
+  margin-left: 4px;
+}
+
+/* ---------- LabTrack live counter ---------- */
+.counter-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.counter-head h1 {
+  margin: 0 0 0.25rem;
+}
+
+.counter-msg {
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.counter-msg.ok {
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--ok);
+}
+
+.counter-msg.bad {
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--danger);
+}
+
+.counter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.counter-card {
+  background: #fff;
+  border: 3px solid var(--ok);
+  border-radius: 18px;
+  padding: 1.25rem 1.4rem;
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+
+.counter-card.is-out {
+  border-color: #d97706;
+}
+
+.counter-card.flash {
+  transform: scale(1.02);
+  box-shadow: 0 0 0 8px rgba(5, 150, 105, 0.18);
+}
+
+.counter-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.counter-title h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.counter-icon {
+  font-size: 2rem;
+}
+
+.counter-status {
+  display: inline-block;
+  margin: 0.75rem 0;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
+  background: var(--ok);
+}
+
+.is-out .counter-status {
+  background: #d97706;
+}
+
+.counter-nums {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.counter-nums div {
+  background: #f4f6f8;
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+  text-align: center;
+}
+
+.counter-nums strong {
+  display: block;
+  font-size: 3rem;
+  line-height: 1.1;
+}
+
+.counter-nums span {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.counter-last,
+.counter-tag {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}
+
+.counter-link {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.counter-sim {
+  margin-top: 0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #6b7280;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.counter-log-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.counter-log ul {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.counter-log li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  border-top: 1px solid #eef0f3;
+}
+
+.counter-log .arrow {
+  font-weight: 700;
+  min-width: 5.5rem;
+}
+
+.counter-log .arrow.in {
+  color: var(--ok);
+}
+
+.counter-log .arrow.out {
+  color: #d97706;
+}
