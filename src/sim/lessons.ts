@@ -592,8 +592,180 @@ void loop() {
     ],
   },
   {
-    id: 'laborator-i-lire',
+    id: 'semafor',
     order: 6,
+    level: 'beginner',
+    minutes: 20,
+    title: B('Semafori me 3 LED', 'Traffic light with 3 LEDs'),
+    summary: B(
+      'I kuqi, i verdhi dhe i gjelbri ndizen me radhë, si në rrugë.',
+      'Red, yellow and green light up in turn, like on the street.',
+    ),
+    goal: B(
+      'Të kontrollosh tri dalje me radhë dhe të shkruash funksionin tënd.',
+      'Control three outputs in sequence and write your own function.',
+    ),
+    parts: [
+      resistor('r1', 'bb:b2', 'bb:b6'),
+      led('red', 'led1', 'bb:d6', 'bb:d7'),
+      resistor('r2', 'bb:b10', 'bb:b14'),
+      led('yellow', 'led2', 'bb:d14', 'bb:d15'),
+      resistor('r3', 'bb:b18', 'bb:b22'),
+      led('green', 'led3', 'bb:d22', 'bb:d23'),
+    ],
+    solution: [
+      { id: 't-gnd', a: 'ard:GND1', b: 'bb:tn3', color: WIRE_COLORS.black },
+      { id: 't-red', a: 'ard:D12', b: 'bb:a2', color: WIRE_COLORS.red },
+      { id: 't-redg', a: 'bb:a7', b: 'bb:tn7', color: WIRE_COLORS.black },
+      { id: 't-yel', a: 'ard:D11', b: 'bb:a10', color: WIRE_COLORS.yellow },
+      { id: 't-yelg', a: 'bb:a15', b: 'bb:tn15', color: WIRE_COLORS.black },
+      { id: 't-grn', a: 'ard:D10', b: 'bb:a18', color: WIRE_COLORS.green },
+      { id: 't-grng', a: 'bb:a23', b: 'bb:tn23', color: WIRE_COLORS.black },
+    ],
+    steps: [
+      {
+        title: B('Tri LED, tri rezistorë', 'Three LEDs, three resistors'),
+        text: B(
+          'Çdo LED ka rezistorin e vet 220 Ω: i kuqi në kolonat 2 → 6/7, i verdhi 10 → 14/15, i gjelbri 18 → 22/23. Çdo LED lidhet me një pin tjetër, që kodi t’i ndezë veç e veç.',
+          'Each LED has its own 220 Ω resistor: red in columns 2 → 6/7, yellow 10 → 14/15, green 18 → 22/23. Each LED goes to a different pin so the code can turn them on separately.',
+        ),
+        focus: ['bb:d6', 'bb:d14', 'bb:d22'],
+      },
+      {
+        title: B('GND te shina −', 'GND to the − rail'),
+        text: B(
+          'Lidh GND të Arduino-s me shinën − lart (kolona 3). Të tri LED-ët do ta përdorin këtë shinë.',
+          'Connect the Arduino GND to the top − rail (column 3). All three LEDs will share this rail.',
+        ),
+        wires: ['t-gnd'],
+        focus: ['ard:GND1', 'bb:tn3'],
+      },
+      {
+        title: B('I kuqi në D12', 'Red on D12'),
+        text: B(
+          'Lidh D12 me a2 (rezistori i të kuqit), pastaj a7 (katoda) me shinën −.',
+          'Connect D12 to a2 (the red resistor), then a7 (cathode) to the − rail.',
+        ),
+        wires: ['t-red', 't-redg'],
+        focus: ['ard:D12', 'bb:a2', 'bb:a7'],
+      },
+      {
+        title: B('I verdhi në D11', 'Yellow on D11'),
+        text: B('Lidh D11 me a10, pastaj a15 me shinën −.', 'Connect D11 to a10, then a15 to the − rail.'),
+        wires: ['t-yel', 't-yelg'],
+        focus: ['ard:D11', 'bb:a10', 'bb:a15'],
+      },
+      {
+        title: B('I gjelbri në D10', 'Green on D10'),
+        text: B('Lidh D10 me a18, pastaj a23 me shinën −.', 'Connect D10 to a18, then a23 to the − rail.'),
+        wires: ['t-grn', 't-grng'],
+        focus: ['ard:D10', 'bb:a18', 'bb:a23'],
+      },
+      runStep,
+    ],
+    code: {
+      sq: `// Mësimi 6: semafori
+const int redPin = 12;
+const int yellowPin = 11;
+const int greenPin = 10;
+
+// Funksioni ynë: ndez vetëm dritat që i japim
+void setLights(int red, int yellow, int green) {
+  digitalWrite(redPin, red);
+  digitalWrite(yellowPin, yellow);
+  digitalWrite(greenPin, green);
+}
+
+void setup() {
+  pinMode(redPin, OUTPUT);
+  pinMode(yellowPin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  setLights(HIGH, LOW, LOW);    // I KUQ: ndal
+  Serial.println("I kuq - ndal");
+  delay(4000);
+
+  setLights(HIGH, HIGH, LOW);   // I KUQ + I VERDHË: bëhu gati
+  Serial.println("I kuq + i verdhë - gati");
+  delay(1000);
+
+  setLights(LOW, LOW, HIGH);    // I GJELBËR: ec
+  Serial.println("I gjelbër - ec");
+  delay(4000);
+
+  setLights(LOW, HIGH, LOW);    // I VERDHË: kujdes
+  Serial.println("I verdhë - kujdes");
+  delay(1500);
+}
+`,
+      en: `// Lesson 6: traffic light
+const int redPin = 12;
+const int yellowPin = 11;
+const int greenPin = 10;
+
+// Our own function: turns on only the lights we pass in
+void setLights(int red, int yellow, int green) {
+  digitalWrite(redPin, red);
+  digitalWrite(yellowPin, yellow);
+  digitalWrite(greenPin, green);
+}
+
+void setup() {
+  pinMode(redPin, OUTPUT);
+  pinMode(yellowPin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  setLights(HIGH, LOW, LOW);    // RED: stop
+  Serial.println("Red - stop");
+  delay(4000);
+
+  setLights(HIGH, HIGH, LOW);   // RED + YELLOW: get ready
+  Serial.println("Red + yellow - get ready");
+  delay(1000);
+
+  setLights(LOW, LOW, HIGH);    // GREEN: go
+  Serial.println("Green - go");
+  delay(4000);
+
+  setLights(LOW, HIGH, LOW);    // YELLOW: caution
+  Serial.println("Yellow - caution");
+  delay(1500);
+}
+`,
+    },
+    explain: [
+      B('Çdo dritë ka pinin e vet: 12, 11 dhe 10.', 'Each light has its own pin: 12, 11 and 10.'),
+      B(
+        'setLights() është funksion që e shkruajmë vetë: me një rresht vendosim të tri dritat.',
+        'setLights() is a function we write ourselves: one line sets all three lights.',
+      ),
+      B(
+        'loop() kalon nëpër 4 gjendje: i kuq → i kuq + i verdhë → i gjelbër → i verdhë, pastaj fillon nga e para.',
+        'loop() goes through 4 states: red → red + yellow → green → yellow, then starts over.',
+      ),
+      B('Një cikël zgjat 4 + 1 + 4 + 1.5 = 10.5 sekonda.', 'One cycle lasts 4 + 1 + 4 + 1.5 = 10.5 seconds.'),
+    ],
+    challenges: [
+      B('Bëje dritën e gjelbër të zgjasë dyfish më shumë.', 'Make the green light last twice as long.'),
+      B(
+        'Shto “modin e natës”: vetëm i verdhi pulson çdo gjysmë sekonde.',
+        'Add a “night mode”: only the yellow light blinks every half second.',
+      ),
+      B(
+        'Bëje të gjelbrin të pulsojë 3 herë para se të bëhet i verdhë.',
+        'Make the green light blink 3 times before it turns yellow.',
+      ),
+    ],
+  },
+  {
+    id: 'laborator-i-lire',
+    order: 7,
     level: 'intermediate',
     minutes: 30,
     title: B('Laborator i lirë', 'Free lab'),
