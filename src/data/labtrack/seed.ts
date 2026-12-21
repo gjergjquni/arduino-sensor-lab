@@ -1,6 +1,5 @@
 import type { LabEvent } from '../../types/labtrack'
 import { equipment } from './equipment'
-import { DESK_ZONE_ID } from './zones'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -25,74 +24,18 @@ export function initialPlacementEvents(by: string, now = Date.now()): LabEvent[]
 }
 
 /**
- * Demo history, built relative to "now" so the overdue loan stays overdue
- * whenever the demo is reset. Ids match `demoAccounts`.
+ * Starting state: the real catalog, every item on its home shelf, with no
+ * invented loans, requests or scans. Everything after this comes from real
+ * scans and real actions on the site.
  */
 export function buildSeedEvents(now = Date.now()): LabEvent[] {
-  const prof = 'demo-prof'
-  const events: LabEvent[] = equipment.map((item, i) => ({
+  return equipment.map((item) => ({
     id: `seed-scan-${item.id}`,
     type: 'zone_scan',
-    at: daysFrom(now, -10, 9 + (i % 6)),
-    by: prof,
+    at: daysFrom(now, -1, 9),
+    by: 'demo-prof',
     equipmentId: item.id,
     zoneId: item.homeZoneId,
-    source: 'simulated',
+    source: 'manual',
   }))
-
-  events.push(
-    {
-      id: 'seed-loan-overdue',
-      type: 'loan_created',
-      at: daysFrom(now, -8, 11),
-      by: prof,
-      loanId: 'loan-demo-overdue',
-      equipmentId: 'eq-ky040',
-      studentId: 'demo-jeta',
-      dueDate: daysFrom(now, -2, 17),
-    },
-    {
-      id: 'seed-checkout-overdue',
-      type: 'checkout_scan',
-      at: daysFrom(now, -8, 12),
-      by: prof,
-      loanId: 'loan-demo-overdue',
-      equipmentId: 'eq-ky040',
-      zoneId: DESK_ZONE_ID,
-      source: 'simulated',
-    },
-    {
-      id: 'seed-loan-active',
-      type: 'loan_created',
-      at: daysFrom(now, -1, 11),
-      by: prof,
-      loanId: 'loan-demo-active',
-      equipmentId: 'eq-tablet-1',
-      studentId: 'demo-armele',
-      dueDate: daysFrom(now, 4, 17),
-    },
-    {
-      id: 'seed-checkout-active',
-      type: 'checkout_scan',
-      at: daysFrom(now, -1, 12),
-      by: prof,
-      loanId: 'loan-demo-active',
-      equipmentId: 'eq-tablet-1',
-      zoneId: DESK_ZONE_ID,
-      source: 'simulated',
-    },
-    {
-      id: 'seed-request-pending',
-      type: 'loan_requested',
-      at: daysFrom(now, 0, 8),
-      by: 'demo-gjergj',
-      requestId: 'req-demo-pending',
-      equipmentId: 'eq-ky018',
-      studentId: 'demo-gjergj',
-      days: 3,
-      note: 'Për projektin me dritën automatike.',
-    },
-  )
-
-  return events
 }

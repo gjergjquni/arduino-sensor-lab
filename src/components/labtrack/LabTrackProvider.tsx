@@ -62,6 +62,11 @@ export interface LabTrackContextValue {
 
   mode: StationMode
   setMode: (mode: StationMode) => void
+  /** Quick mode: who gets the item on the next scan, and for how many days. */
+  quickBorrowerId: string
+  setQuickBorrowerId: (id: string) => void
+  quickDays: number
+  setQuickDays: (days: number) => void
   zoneId: string | null
   setZoneId: (id: string | null) => void
   messages: StationMessage[]
@@ -97,12 +102,15 @@ export const LabTrackContext = createContext<LabTrackContextValue | null>(null)
 
 export function LabTrackProvider({ me, children }: { me: Profile; children: ReactNode }) {
   const { lang, t } = useI18n()
-  const { nameOf: profileName, refreshProfiles } = useAuth()
+  const { nameOf: profileName, refreshProfiles, students } = useAuth()
   const role = me.role
 
   const [events, setEvents] = useState<LabEvent[]>([])
   const [ready, setReady] = useState(false)
-  const [mode, setMode] = useState<StationMode>('zone')
+  const [mode, setMode] = useState<StationMode>('quick')
+  const [pickedBorrowerId, setQuickBorrowerId] = useState('')
+  const quickBorrowerId = students.some((s) => s.id === pickedBorrowerId) ? pickedBorrowerId : (students[0]?.id ?? '')
+  const [quickDays, setQuickDays] = useState(7)
   const [zoneId, setZoneIdState] = useState<string | null>(null)
   const [messages, setMessages] = useState<StationMessage[]>([])
   const [lastUnknownUid, setLastUnknownUid] = useState<string | null>(null)
@@ -203,7 +211,51 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
       const loan = openLoanFor(loans, item.id)
       if (loan?.overdue) signalReaderRef.current('ALERT')
 
-      if (mode === 'zone') {
+      if (mode === 'quick') {
+        if (loan?.status === 'active') {
+          const home = getZone(item.homeZoneId) ?? getZone(DESK_ZONE_ID)
+          void append([
+            { id: newId('ev'), type: 'return_scan', at, by: me.id, loanId: loan.id, equipmentId: item.id, zoneId: DESK_ZONE_ID, source },
+            {
+              id: newId('ev'),
+              type: 'zone_scan',
+              at: new Date(Date.parse(at) + 1).toISOString(),
+              by: me.id,
+              equipmentId: item.id,
+              zoneId: home?.id ?? DESK_ZONE_ID,
+              source,
+            },
+          ])
+          signalReaderRef.current('OK')
+          say(true, t('msg_quick_back', { item: name, name: nameOf(loan.studentId), zone: home?.code ?? '—' }))
+          return
+        }
+        let loanId = loan?.status === 'awaiting_scan' ? loan.id : ''
+        const studentId = loan?.status === 'awaiting_scan' ? loan.studentId : quickBorrowerId
+        const due = loan?.status === 'awaiting_scan' ? loan.dueDate : dueDateIn(quickDays)
+        const batch: LabEvent[] = []
+        if (!loanId) {
+          if (!studentId) {
+            say(false, t('msg_quick_need_borrower'))
+            return
+          }
+          loanId = newId('loan')
+          batch.push({ id: newId('ev'), type: 'loan_created', at, by: me.id, loanId, equipmentId: item.id, studentId, dueDate: due })
+        }
+        batch.push({
+          id: newId('ev'),
+          type: 'checkout_scan',
+          at: new Date(Date.parse(at) + 1).toISOString(),
+          by: me.id,
+          loanId,
+          equipmentId: item.id,
+          zoneId: DESK_ZONE_ID,
+          source,
+        })
+        void append(batch)
+        signalReaderRef.current('OK')
+        say(true, t('msg_checked_out', { item: name, name: nameOf(studentId), due: formatDate(lang, due) }))
+      } else if (mode === 'zone') {
         const current = zoneId ? getZone(zoneId) : undefined
         if (!current) {
           say(false, t('msg_need_zone'))
@@ -265,7 +317,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
         say(true, t('msg_audit_found', { item: name }))
       }
     },
-    [role, mode, zoneId, tags, zoneTags, loans, lang, auditIds, me.id, t, say, append, setZoneId, nameOf],
+    [role, mode, zoneId, tags, zoneTags, loans, lang, auditIds, me.id, t, say, append, setZoneId, nameOf, quickBorrowerId, quickDays],
   )
 
   const createLoan = useCallback(
@@ -438,6 +490,10 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     messages,
     lastUnknownUid,
     lastScan,
+    quickBorrowerId,
+    setQuickBorrowerId,
+    quickDays,
+    setQuickDays,
     auditIds,
     clearAudit: () => setAuditScans([]),
     finishAudit,

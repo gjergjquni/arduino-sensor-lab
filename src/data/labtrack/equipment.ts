@@ -13,6 +13,22 @@ const boardCat: Bilingual = { sq: 'Mikrokontrollerë', en: 'Microcontrollers' }
  */
 const listed: Equipment[] = [
   {
+    id: 'eq-sensor-kit',
+    name: { sq: 'Kit me 37 sensorë', en: '37 Sensor Kit' },
+    category: { sq: 'Kite', en: 'Kits' },
+    tagUid: 'PH-0101',
+    homeZoneId: 'B3',
+    placeholder: false,
+  },
+  {
+    id: 'eq-ipad',
+    name: same('iPad'),
+    category: { sq: 'Tableta', en: 'Tablets' },
+    tagUid: 'PH-0102',
+    homeZoneId: 'A3',
+    placeholder: false,
+  },
+  {
     id: 'eq-ky023',
     name: same('KY-023 Joystick'),
     category: sensorCat,

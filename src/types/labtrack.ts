@@ -163,4 +163,5 @@ export interface Sighting {
   at: string
 }
 
-export type StationMode = 'zone' | 'checkout' | 'return' | 'audit'
+/** quick: one scan lends the item, the next scan brings it back to its shelf. */
+export type StationMode = 'quick' | 'zone' | 'checkout' | 'return' | 'audit'

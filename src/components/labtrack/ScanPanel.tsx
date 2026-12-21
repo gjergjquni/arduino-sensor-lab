@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLabTrack } from '../../hooks/useLabTrack'
+import { useAuth } from '../../hooks/useAuth'
 import { getZone, zones } from '../../data/labtrack/zones'
 import { pick, type TKey } from '../../data/labtrack/i18n'
 import { isStaff, type StationMode } from '../../types/labtrack'
@@ -8,6 +9,7 @@ import type { ReaderStatus } from '../../hooks/useRfidReader'
 import { CameraScanner } from './CameraScanner'
 
 const stationModes: { mode: StationMode; label: TKey; help: TKey }[] = [
+  { mode: 'quick', label: 'mode_quick', help: 'mode_quick_help' },
   { mode: 'zone', label: 'mode_zone', help: 'mode_zone_help' },
   { mode: 'checkout', label: 'mode_checkout', help: 'mode_checkout_help' },
   { mode: 'return', label: 'mode_return', help: 'mode_return_help' },
@@ -36,7 +38,13 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
     readerStatus,
     connectReader,
     disconnectReader,
+    quickBorrowerId,
+    setQuickBorrowerId,
+    quickDays,
+    setQuickDays,
   } = useLabTrack()
+  const { students } = useAuth()
+
   const [simUid, setSimUid] = useState('')
   const [manualUid, setManualUid] = useState('')
 
@@ -103,6 +111,36 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
         <p className="muted" style={{ marginBottom: '0.5rem' }}>
           {t(help)}
         </p>
+      )}
+
+      {mode === 'quick' && !auditMode && (
+        <div className="lt-row lt-quick">
+          <label>
+            <span>{t('quick_borrower')}</span>
+            <select
+              className="select-input"
+              value={quickBorrowerId}
+              onChange={(e) => setQuickBorrowerId(e.target.value)}
+            >
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.firstName} {s.lastName}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>{t('quick_days')}</span>
+            <input
+              className="search-input"
+              type="number"
+              min={1}
+              max={60}
+              value={quickDays}
+              onChange={(e) => setQuickDays(Math.max(1, Number(e.target.value) || 1))}
+            />
+          </label>
+        </div>
       )}
 
       {(mode === 'zone' || auditMode) && (

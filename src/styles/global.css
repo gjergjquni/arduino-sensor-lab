@@ -3199,3 +3199,23 @@ p {
 .rfid-sub p {
   margin: 0.25rem 0 0.4rem;
 }
+
+.lt-quick {
+  align-items: flex-end;
+  margin-bottom: 0.6rem;
+}
+
+.lt-quick label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.lt-quick label:first-child {
+  flex: 1;
+}
+
+.lt-quick input {
+  width: 80px;
+}

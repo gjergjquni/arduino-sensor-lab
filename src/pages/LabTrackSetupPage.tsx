@@ -467,6 +467,7 @@ export function LabTrackSetupPage() {
 
 function modeLabel(lang: Lang, mode: StationMode) {
   const map: Record<StationMode, Bilingual> = {
+    quick: B('Dalje / hyrje e shpejtë', 'Quick out / in'),
     zone: B('Vendos në zonë', 'Place in zone'),
     checkout: B('Huazim', 'Checkout'),
     return: B('Kthim', 'Return'),
