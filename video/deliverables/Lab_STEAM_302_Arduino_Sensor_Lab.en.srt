@@ -1,0 +1,375 @@
+1
+00:00:01,000 --> 00:00:05,097
+What if a university laboratory could become
+more than a room filled with equipment?
+
+2
+00:00:05,760 --> 00:00:09,273
+What if its resources could be connected
+to a digital system that helps students
+
+3
+00:00:09,313 --> 00:00:11,727
+learn and educators
+manage their equipment?
+
+4
+00:00:12,389 --> 00:00:16,819
+Knowing what is available, where it is,
+and who is using it should not depend on
+
+5
+00:00:16,859 --> 00:00:18,553
+memory or paper lists.
+
+6
+00:00:19,216 --> 00:00:23,414
+At the University of Prishtina, our team
+set out to address this challenge through
+
+7
+00:00:23,454 --> 00:00:28,209
+the Internet of Things, transforming
+Lab STEAM 302 into a connected learning
+
+8
+00:00:28,249 --> 00:00:29,339
+environment.
+
+9
+00:00:31,000 --> 00:00:36,103
+We designed Arduino Sensor Lab as a platform
+connecting two essential aspects of
+
+10
+00:00:36,143 --> 00:00:40,043
+laboratory education: learning
+and resource management.
+
+11
+00:00:40,253 --> 00:00:44,973
+Students can explore Arduino, understand
+sensors, and practice through interactive
+
+12
+00:00:45,013 --> 00:00:50,097
+activities, while educators can manage
+equipment and monitor recorded movements.
+
+13
+00:00:50,307 --> 00:00:55,039
+Rather than building separate tools, we
+created an integrated system that connects
+
+14
+00:00:55,079 --> 00:00:59,199
+educational activities with the
+physical resources of the laboratory.
+
+15
+00:01:01,000 --> 00:01:05,604
+Our educational platform introduces
+students to the thirty-seven modules of the
+
+16
+00:01:05,644 --> 00:01:07,396
+Arduino Sensor Kit.
+
+17
+00:01:07,653 --> 00:01:13,301
+Each module page explains its purpose, how
+it works, its connections, and practical
+
+18
+00:01:13,341 --> 00:01:14,501
+applications.
+
+19
+00:01:14,827 --> 00:01:20,202
+Interactive quizzes, flashcards, and
+project ideas support the learning process,
+
+20
+00:01:20,308 --> 00:01:24,730
+while code examples help students
+connect theory with real engineering.
+
+21
+00:01:24,986 --> 00:01:29,200
+The platform encourages exploration
+rather than memorization.
+
+22
+00:01:31,000 --> 00:01:35,023
+To make electronics more approachable,
+we also developed an interactive 3D
+
+23
+00:01:35,063 --> 00:01:35,980
+simulator.
+
+24
+00:01:36,213 --> 00:01:40,712
+Students can explore circuits, understand
+individual components, follow wiring
+
+25
+00:01:40,752 --> 00:01:45,082
+instructions, and observe how Arduino
+code affects the virtual hardware.
+
+26
+00:01:45,744 --> 00:01:50,236
+This connects software and electronics
+before students begin physical experiments.
+
+27
+00:01:50,783 --> 00:01:55,004
+We applied the same engineering principles
+ourselves when developing the RFID system
+
+28
+00:01:55,044 --> 00:01:57,760
+that connects laboratory
+equipment to our platform.
+
+29
+00:02:01,000 --> 00:02:07,647
+At the hardware level, we use an Arduino
+Uno microcontroller and an RC522 RFID
+
+30
+00:02:07,687 --> 00:02:08,360
+reader.
+
+31
+00:02:08,535 --> 00:02:13,371
+The reader communicates with the Arduino
+through the SPI interface, using dedicated
+
+32
+00:02:13,411 --> 00:02:18,201
+pins for data, clock and chip select,
+together with a three-point-three-volt power
+
+33
+00:02:18,241 --> 00:02:20,469
+supply, never five volts.
+
+34
+00:02:20,644 --> 00:02:26,920
+Two RFID tags identify our demonstration
+devices, and a USB data cable connects the
+
+35
+00:02:26,960 --> 00:02:28,967
+microcontroller to the computer.
+
+36
+00:02:31,000 --> 00:02:36,619
+When an RFID tag approaches the reader,
+its unique identifier is captured by the
+
+37
+00:02:36,659 --> 00:02:39,731
+RC522 and processed by
+our Arduino firmware.
+
+38
+00:02:39,771 --> 00:02:45,672
+The identifier is sent over USB serial, at
+ninety-six hundred baud, to the computer.
+
+39
+00:02:45,712 --> 00:02:51,260
+Through the browser's Web Serial connection,
+LabTrack recognizes the registered
+
+40
+00:02:51,300 --> 00:02:56,707
+equipment and interprets the scan
+according to the current mode, updating the
+
+41
+00:02:56,747 --> 00:02:59,585
+equipment state in our digital system.
+
+42
+00:03:01,000 --> 00:03:04,018
+Here is where the physical and
+digital systems come together.
+
+43
+00:03:04,564 --> 00:03:07,559
+An RFID tag is registered to a Sensor Kit.
+
+44
+00:03:08,221 --> 00:03:12,825
+When the tag is scanned to check out the
+equipment, LabTrack recognizes the device
+
+45
+00:03:12,865 --> 00:03:14,455
+and records its departure.
+
+46
+00:03:15,118 --> 00:03:19,571
+The outgoing counter increases, the
+equipment status changes to out, and the
+
+47
+00:03:19,611 --> 00:03:22,652
+movement becomes part of the
+system's recorded history.
+
+48
+00:03:31,000 --> 00:03:34,958
+The same process works for other
+registered laboratory resources.
+
+49
+00:03:35,133 --> 00:03:38,929
+Here, a second RFID tag is
+associated with an iPad.
+
+50
+00:03:39,162 --> 00:03:44,068
+When it is scanned, the system identifies
+the tablet independently of the Sensor Kit
+
+51
+00:03:44,108 --> 00:03:46,371
+and updates its own movement count.
+
+52
+00:03:46,500 --> 00:03:51,456
+This shows how a single RFID station can
+manage different categories of equipment
+
+53
+00:03:51,631 --> 00:03:55,392
+without confusing their
+identities or recorded histories.
+
+54
+00:04:01,000 --> 00:04:06,568
+Beyond the numerical counters, we created
+an interactive digital representation of
+
+55
+00:04:06,608 --> 00:04:07,721
+the laboratory.
+
+56
+00:04:07,896 --> 00:04:12,570
+The three-dimensional cabinet reflects
+its storage zones, two doors with three
+
+57
+00:04:12,610 --> 00:04:17,702
+shelves each, allowing users to explore
+shelves, search for equipment, and
+
+58
+00:04:17,742 --> 00:04:20,167
+understand its recorded availability.
+
+59
+00:04:20,342 --> 00:04:25,387
+The map uses the same scan events as the
+counter, connecting physical equipment
+
+60
+00:04:25,427 --> 00:04:29,293
+movements with a visual picture
+of laboratory resources.
+
+61
+00:04:31,000 --> 00:04:35,074
+When the equipment is returned,
+its RFID tag is scanned again.
+
+62
+00:04:35,528 --> 00:04:39,784
+In Quick mode, LabTrack recognizes that
+the item is currently checked out and
+
+63
+00:04:39,824 --> 00:04:41,193
+records its return.
+
+64
+00:04:41,484 --> 00:04:45,879
+The incoming counter increases, and the
+device is registered back in its designated
+
+65
+00:04:45,919 --> 00:04:46,754
+home zone.
+
+66
+00:04:47,417 --> 00:04:51,882
+Together, these actions complete an
+equipment-management cycle, from checkout to
+
+67
+00:04:51,922 --> 00:04:54,556
+return, through one connected system.
+
+68
+00:05:01,000 --> 00:05:06,231
+For educators, the platform brings inventory
+information, equipment loans, recorded
+
+69
+00:05:06,271 --> 00:05:09,765
+movements, and management
+tools into one environment.
+
+70
+00:05:09,998 --> 00:05:14,130
+Students and professors have different
+interfaces appropriate to their roles.
+
+71
+00:05:14,305 --> 00:05:18,956
+Because every state is derived from
+recorded scan events, equipment history and
+
+72
+00:05:18,996 --> 00:05:20,771
+location stay consistent.
+
+73
+00:05:20,946 --> 00:05:25,422
+Its modular design also supports the future
+registration of additional equipment and
+
+74
+00:05:25,462 --> 00:05:26,785
+storage zones.
+
+75
+00:05:31,000 --> 00:05:36,409
+Lab STEAM 302 demonstrates how the Internet
+of Things can connect physical resources
+
+76
+00:05:36,538 --> 00:05:39,312
+with meaningful digital experiences.
+
+77
+00:05:39,545 --> 00:05:44,509
+Together, we combined hardware engineering,
+software development, and interactive
+
+78
+00:05:44,549 --> 00:05:48,147
+education to address a
+real laboratory challenge.
+
+79
+00:05:48,508 --> 00:05:53,673
+From physical equipment to digital
+knowledge, this is Arduino Sensor Lab.
+

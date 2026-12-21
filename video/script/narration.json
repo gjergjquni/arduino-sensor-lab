@@ -1,0 +1,105 @@
+{
+  "voices": {
+    "gjergj": {
+      "name": "Gjergj Çuni",
+      "voiceId": "bIHbv24MWmeRgasZH58o",
+      "voiceName": "Will"
+    },
+    "jeta": {
+      "name": "Jeta Krasniqi",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "voiceName": "Sarah"
+    },
+    "armele": {
+      "name": "Armelë Thaçi",
+      "voiceId": "Xb7hH8MSUJpSbSDYk0k2",
+      "voiceName": "Alice"
+    }
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "start": 0,
+      "narrator": "gjergj",
+      "theme": "The problem",
+      "text": "What if a university laboratory could become more than a room filled with equipment? What if its resources could be connected to a digital system that helps students learn and educators manage their equipment? Knowing what is available, where it is, and who is using it should not depend on memory or paper lists. At the University of Prishtina, our team set out to address this challenge through the Internet of Things, transforming Lab STEAM 302 into a connected learning environment."
+    },
+    {
+      "id": "s02",
+      "start": 30,
+      "narrator": "jeta",
+      "theme": "The integrated solution",
+      "text": "We designed Arduino Sensor Lab as a platform connecting two essential aspects of laboratory education: learning and resource management. Students can explore Arduino, understand sensors, and practice through interactive activities, while educators can manage equipment and monitor recorded movements. Rather than building separate tools, we created an integrated system that connects educational activities with the physical resources of the laboratory."
+    },
+    {
+      "id": "s03",
+      "start": 60,
+      "narrator": "armele",
+      "theme": "Learning through exploration",
+      "text": "Our educational platform introduces students to the thirty-seven modules of the Arduino Sensor Kit. Each module page explains its purpose, how it works, its connections, and practical applications. Interactive quizzes, flashcards, and project ideas support the learning process, while code examples help students connect theory with real engineering. The platform encourages exploration rather than memorization."
+    },
+    {
+      "id": "s04",
+      "start": 90,
+      "narrator": "gjergj",
+      "theme": "Interactive 3D learning",
+      "text": "To make electronics more approachable, we also developed an interactive 3D simulator. Students can explore circuits, understand individual components, follow wiring instructions, and observe how Arduino code affects the virtual hardware. This connects software and electronics before students begin physical experiments. We applied the same engineering principles ourselves when developing the RFID system that connects laboratory equipment to our platform."
+    },
+    {
+      "id": "s05",
+      "start": 120,
+      "narrator": "jeta",
+      "theme": "RFID hardware construction",
+      "text": "At the hardware level, we use an Arduino Uno microcontroller and an RC522 RFID reader. The reader communicates with the Arduino through the SPI interface, using dedicated pins for data, clock and chip select, together with a three-point-three-volt power supply, never five volts. Two RFID tags identify our demonstration devices, and a USB data cable connects the microcontroller to the computer."
+    },
+    {
+      "id": "s06",
+      "start": 150,
+      "narrator": "armele",
+      "theme": "Firmware and data flow",
+      "text": "When an RFID tag approaches the reader, its unique identifier is captured by the RC522 and processed by our Arduino firmware. The identifier is sent over USB serial, at ninety-six hundred baud, to the computer. Through the browser's Web Serial connection, LabTrack recognizes the registered equipment and interprets the scan according to the current mode, updating the equipment state in our digital system."
+    },
+    {
+      "id": "s07",
+      "start": 180,
+      "narrator": "gjergj",
+      "theme": "Sensor Kit checkout",
+      "text": "Here is where the physical and digital systems come together. An RFID tag is registered to a Sensor Kit. When the tag is scanned to check out the equipment, LabTrack recognizes the device and records its departure. The outgoing counter increases, the equipment status changes to out, and the movement becomes part of the system's recorded history."
+    },
+    {
+      "id": "s08",
+      "start": 210,
+      "narrator": "jeta",
+      "theme": "iPad checkout",
+      "text": "The same process works for other registered laboratory resources. Here, a second RFID tag is associated with an iPad. When it is scanned, the system identifies the tablet independently of the Sensor Kit and updates its own movement count. This shows how a single RFID station can manage different categories of equipment without confusing their identities or recorded histories."
+    },
+    {
+      "id": "s09",
+      "start": 240,
+      "narrator": "armele",
+      "theme": "The interactive digital laboratory",
+      "text": "Beyond the numerical counters, we created an interactive digital representation of the laboratory. The three-dimensional cabinet reflects its storage zones, two doors with three shelves each, allowing users to explore shelves, search for equipment, and understand its recorded availability. The map uses the same scan events as the counter, connecting physical equipment movements with a visual picture of laboratory resources."
+    },
+    {
+      "id": "s10",
+      "start": 270,
+      "narrator": "gjergj",
+      "theme": "Returning both devices",
+      "text": "When the equipment is returned, its RFID tag is scanned again. In Quick mode, LabTrack recognizes that the item is currently checked out and records its return. The incoming counter increases, and the device is registered back in its designated home zone. Together, these actions complete an equipment-management cycle, from checkout to return, through one connected system."
+    },
+    {
+      "id": "s11",
+      "start": 300,
+      "narrator": "jeta",
+      "theme": "Management and practical value",
+      "text": "For educators, the platform brings inventory information, equipment loans, recorded movements, and management tools into one environment. Students and professors have different interfaces appropriate to their roles. Because every state is derived from recorded scan events, equipment history and location stay consistent. Its modular design also supports the future registration of additional equipment and storage zones."
+    },
+    {
+      "id": "s12",
+      "start": 330,
+      "narrator": "armele",
+      "theme": "The outcome and team",
+      "text": "Lab STEAM 302 demonstrates how the Internet of Things can connect physical resources with meaningful digital experiences. Together, we combined hardware engineering, software development, and interactive education to address a real laboratory challenge. From physical equipment to digital knowledge, this is Arduino Sensor Lab."
+    }
+  ]
+}

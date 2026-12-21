@@ -1,0 +1,476 @@
+[
+ {
+  "start": 1.0,
+  "end": 5.097,
+  "text": "What if a university laboratory could become\nmore than a room filled with equipment?",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 5.76,
+  "end": 9.273000000000001,
+  "text": "What if its resources could be connected\nto a digital system that helps students",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 9.313,
+  "end": 11.727,
+  "text": "learn and educators\nmanage their equipment?",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 12.389,
+  "end": 16.819000000000003,
+  "text": "Knowing what is available, where it is,\nand who is using it should not depend on",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 16.859,
+  "end": 18.553,
+  "text": "memory or paper lists.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 19.216,
+  "end": 23.414,
+  "text": "At the University of Prishtina, our team\nset out to address this challenge through",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 23.454,
+  "end": 28.209,
+  "text": "the Internet of Things, transforming\nLab STEAM 302 into a connected learning",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 28.249,
+  "end": 29.339,
+  "text": "environment.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 31.0,
+  "end": 36.103,
+  "text": "We designed Arduino Sensor Lab as a platform\nconnecting two essential aspects of",
+  "narrator": "jeta"
+ },
+ {
+  "start": 36.143,
+  "end": 40.043,
+  "text": "laboratory education: learning\nand resource management.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 40.253,
+  "end": 44.973,
+  "text": "Students can explore Arduino, understand\nsensors, and practice through interactive",
+  "narrator": "jeta"
+ },
+ {
+  "start": 45.013,
+  "end": 50.097,
+  "text": "activities, while educators can manage\nequipment and monitor recorded movements.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 50.307,
+  "end": 55.039,
+  "text": "Rather than building separate tools, we\ncreated an integrated system that connects",
+  "narrator": "jeta"
+ },
+ {
+  "start": 55.079,
+  "end": 59.199,
+  "text": "educational activities with the\nphysical resources of the laboratory.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 61.0,
+  "end": 65.604,
+  "text": "Our educational platform introduces\nstudents to the thirty-seven modules of the",
+  "narrator": "armele"
+ },
+ {
+  "start": 65.644,
+  "end": 67.396,
+  "text": "Arduino Sensor Kit.",
+  "narrator": "armele"
+ },
+ {
+  "start": 67.653,
+  "end": 73.30099999999999,
+  "text": "Each module page explains its purpose, how\nit works, its connections, and practical",
+  "narrator": "armele"
+ },
+ {
+  "start": 73.341,
+  "end": 74.501,
+  "text": "applications.",
+  "narrator": "armele"
+ },
+ {
+  "start": 74.827,
+  "end": 80.202,
+  "text": "Interactive quizzes, flashcards, and\nproject ideas support the learning process,",
+  "narrator": "armele"
+ },
+ {
+  "start": 80.308,
+  "end": 84.73,
+  "text": "while code examples help students\nconnect theory with real engineering.",
+  "narrator": "armele"
+ },
+ {
+  "start": 84.986,
+  "end": 89.2,
+  "text": "The platform encourages exploration\nrather than memorization.",
+  "narrator": "armele"
+ },
+ {
+  "start": 91.0,
+  "end": 95.023,
+  "text": "To make electronics more approachable,\nwe also developed an interactive 3D",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 95.063,
+  "end": 95.98,
+  "text": "simulator.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 96.213,
+  "end": 100.71199999999999,
+  "text": "Students can explore circuits, understand\nindividual components, follow wiring",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 100.752,
+  "end": 105.082,
+  "text": "instructions, and observe how Arduino\ncode affects the virtual hardware.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 105.744,
+  "end": 110.236,
+  "text": "This connects software and electronics\nbefore students begin physical experiments.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 110.783,
+  "end": 115.00399999999999,
+  "text": "We applied the same engineering principles\nourselves when developing the RFID system",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 115.044,
+  "end": 117.76,
+  "text": "that connects laboratory\nequipment to our platform.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 121.0,
+  "end": 127.64699999999999,
+  "text": "At the hardware level, we use an Arduino\nUno microcontroller and an RC522 RFID",
+  "narrator": "jeta"
+ },
+ {
+  "start": 127.687,
+  "end": 128.36,
+  "text": "reader.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 128.535,
+  "end": 133.371,
+  "text": "The reader communicates with the Arduino\nthrough the SPI interface, using dedicated",
+  "narrator": "jeta"
+ },
+ {
+  "start": 133.411,
+  "end": 138.20100000000002,
+  "text": "pins for data, clock and chip select,\ntogether with a three-point-three-volt power",
+  "narrator": "jeta"
+ },
+ {
+  "start": 138.241,
+  "end": 140.469,
+  "text": "supply, never five volts.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 140.644,
+  "end": 146.92000000000002,
+  "text": "Two RFID tags identify our demonstration\ndevices, and a USB data cable connects the",
+  "narrator": "jeta"
+ },
+ {
+  "start": 146.96,
+  "end": 148.967,
+  "text": "microcontroller to the computer.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 151.0,
+  "end": 156.619,
+  "text": "When an RFID tag approaches the reader,\nits unique identifier is captured by the",
+  "narrator": "armele"
+ },
+ {
+  "start": 156.659,
+  "end": 159.731,
+  "text": "RC522 and processed by\nour Arduino firmware.",
+  "narrator": "armele"
+ },
+ {
+  "start": 159.771,
+  "end": 165.672,
+  "text": "The identifier is sent over USB serial, at\nninety-six hundred baud, to the computer.",
+  "narrator": "armele"
+ },
+ {
+  "start": 165.712,
+  "end": 171.26000000000002,
+  "text": "Through the browser's Web Serial connection,\nLabTrack recognizes the registered",
+  "narrator": "armele"
+ },
+ {
+  "start": 171.3,
+  "end": 176.70700000000002,
+  "text": "equipment and interprets the scan\naccording to the current mode, updating the",
+  "narrator": "armele"
+ },
+ {
+  "start": 176.747,
+  "end": 179.585,
+  "text": "equipment state in our digital system.",
+  "narrator": "armele"
+ },
+ {
+  "start": 181.0,
+  "end": 184.018,
+  "text": "Here is where the physical and\ndigital systems come together.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 184.564,
+  "end": 187.559,
+  "text": "An RFID tag is registered to a Sensor Kit.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 188.221,
+  "end": 192.82500000000002,
+  "text": "When the tag is scanned to check out the\nequipment, LabTrack recognizes the device",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 192.865,
+  "end": 194.455,
+  "text": "and records its departure.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 195.118,
+  "end": 199.571,
+  "text": "The outgoing counter increases, the\nequipment status changes to out, and the",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 199.611,
+  "end": 202.652,
+  "text": "movement becomes part of the\nsystem's recorded history.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 211.0,
+  "end": 214.958,
+  "text": "The same process works for other\nregistered laboratory resources.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 215.133,
+  "end": 218.929,
+  "text": "Here, a second RFID tag is\nassociated with an iPad.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 219.162,
+  "end": 224.068,
+  "text": "When it is scanned, the system identifies\nthe tablet independently of the Sensor Kit",
+  "narrator": "jeta"
+ },
+ {
+  "start": 224.108,
+  "end": 226.371,
+  "text": "and updates its own movement count.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 226.5,
+  "end": 231.456,
+  "text": "This shows how a single RFID station can\nmanage different categories of equipment",
+  "narrator": "jeta"
+ },
+ {
+  "start": 231.631,
+  "end": 235.392,
+  "text": "without confusing their\nidentities or recorded histories.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 241.0,
+  "end": 246.568,
+  "text": "Beyond the numerical counters, we created\nan interactive digital representation of",
+  "narrator": "armele"
+ },
+ {
+  "start": 246.608,
+  "end": 247.721,
+  "text": "the laboratory.",
+  "narrator": "armele"
+ },
+ {
+  "start": 247.896,
+  "end": 252.57000000000002,
+  "text": "The three-dimensional cabinet reflects\nits storage zones, two doors with three",
+  "narrator": "armele"
+ },
+ {
+  "start": 252.61,
+  "end": 257.702,
+  "text": "shelves each, allowing users to explore\nshelves, search for equipment, and",
+  "narrator": "armele"
+ },
+ {
+  "start": 257.742,
+  "end": 260.167,
+  "text": "understand its recorded availability.",
+  "narrator": "armele"
+ },
+ {
+  "start": 260.342,
+  "end": 265.387,
+  "text": "The map uses the same scan events as the\ncounter, connecting physical equipment",
+  "narrator": "armele"
+ },
+ {
+  "start": 265.427,
+  "end": 269.293,
+  "text": "movements with a visual picture\nof laboratory resources.",
+  "narrator": "armele"
+ },
+ {
+  "start": 271.0,
+  "end": 275.074,
+  "text": "When the equipment is returned,\nits RFID tag is scanned again.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 275.528,
+  "end": 279.784,
+  "text": "In Quick mode, LabTrack recognizes that\nthe item is currently checked out and",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 279.824,
+  "end": 281.193,
+  "text": "records its return.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 281.484,
+  "end": 285.87899999999996,
+  "text": "The incoming counter increases, and the\ndevice is registered back in its designated",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 285.919,
+  "end": 286.754,
+  "text": "home zone.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 287.417,
+  "end": 291.882,
+  "text": "Together, these actions complete an\nequipment-management cycle, from checkout to",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 291.922,
+  "end": 294.556,
+  "text": "return, through one connected system.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 301.0,
+  "end": 306.231,
+  "text": "For educators, the platform brings inventory\ninformation, equipment loans, recorded",
+  "narrator": "jeta"
+ },
+ {
+  "start": 306.271,
+  "end": 309.765,
+  "text": "movements, and management\ntools into one environment.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 309.998,
+  "end": 314.13,
+  "text": "Students and professors have different\ninterfaces appropriate to their roles.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 314.305,
+  "end": 318.95599999999996,
+  "text": "Because every state is derived from\nrecorded scan events, equipment history and",
+  "narrator": "jeta"
+ },
+ {
+  "start": 318.996,
+  "end": 320.771,
+  "text": "location stay consistent.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 320.946,
+  "end": 325.42199999999997,
+  "text": "Its modular design also supports the future\nregistration of additional equipment and",
+  "narrator": "jeta"
+ },
+ {
+  "start": 325.462,
+  "end": 326.785,
+  "text": "storage zones.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 331.0,
+  "end": 336.409,
+  "text": "Lab STEAM 302 demonstrates how the Internet\nof Things can connect physical resources",
+  "narrator": "armele"
+ },
+ {
+  "start": 336.538,
+  "end": 339.312,
+  "text": "with meaningful digital experiences.",
+  "narrator": "armele"
+ },
+ {
+  "start": 339.545,
+  "end": 344.50899999999996,
+  "text": "Together, we combined hardware engineering,\nsoftware development, and interactive",
+  "narrator": "armele"
+ },
+ {
+  "start": 344.549,
+  "end": 348.147,
+  "text": "education to address a\nreal laboratory challenge.",
+  "narrator": "armele"
+ },
+ {
+  "start": 348.508,
+  "end": 353.673,
+  "text": "From physical equipment to digital\nknowledge, this is Arduino Sensor Lab.",
+  "narrator": "armele"
+ }
+]
