@@ -14,6 +14,28 @@ interface SerialLike {
 
 export type ReaderStatus = 'unsupported' | 'disconnected' | 'connecting' | 'connected' | 'error'
 
+/** What the sketch reported about the RC522: ok, not answering, or nothing yet. */
+export type ChipStatus = 'unknown' | 'ok' | 'missing'
+
+export type ReaderCommand = 'ALERT' | 'OK' | 'PING' | 'TEST'
+
+export interface ReaderLogLine {
+  id: number
+  at: number
+  dir: 'in' | 'out'
+  text: string
+}
+
+export interface ReaderDiagnostics {
+  /** Firmware banner, e.g. "LabTrack v2", once READY or PONG was seen. */
+  firmware: string | null
+  chip: ChipStatus
+  chipVersion: string | null
+  log: ReaderLogLine[]
+}
+
+const EMPTY_DIAG: ReaderDiagnostics = { firmware: null, chip: 'unknown', chipVersion: null, log: [] }
+
 const BAUD_RATE = 9600
 const REPEAT_WINDOW_MS = 1500
 
@@ -34,30 +56,53 @@ export function useRfidReader(onUid: (uid: string) => void) {
   const writerRef = useRef<WritableStreamDefaultWriter<Uint8Array> | null>(null)
   const onUidRef = useRef(onUid)
   const lastRef = useRef<{ uid: string; at: number }>({ uid: '', at: 0 })
+  const [diag, setDiag] = useState<ReaderDiagnostics>(EMPTY_DIAG)
+  const logId = useRef(0)
+
+  const pushLog = useCallback((dir: 'in' | 'out', text: string, patch: Partial<ReaderDiagnostics> = {}) => {
+    setDiag((d) => ({
+      ...d,
+      ...patch,
+      log: [...d.log, { id: ++logId.current, at: Date.now(), dir, text }].slice(-80),
+    }))
+  }, [])
 
   useEffect(() => {
     onUidRef.current = onUid
   }, [onUid])
 
-  const handleLine = useCallback((line: string) => {
-    const match = /^UID:([0-9A-Fa-f]+)$/.exec(line.trim())
+  const handleLine = useCallback((raw: string) => {
+    const line = raw.trim()
+    if (!line) return
+    const ready = /^READY\s*(.*)$/.exec(line)
+    const chip = /^RC522:(OK|NOT_FOUND)\s*(\S*)/.exec(line)
+    if (ready) pushLog('in', line, { firmware: ready[1] || 'LabTrack v1' })
+    else if (line === 'PONG') {
+      setDiag((d) => ({ ...d, firmware: d.firmware ?? 'LabTrack v2' }))
+      pushLog('in', line)
+    } else if (chip) pushLog('in', line, { chip: chip[1] === 'OK' ? 'ok' : 'missing', chipVersion: chip[2] || null })
+    else pushLog('in', line)
+    const match = /^UID:([0-9A-Fa-f]+)$/.exec(line)
     if (!match) return
+    // Firmware v1 never reports the chip: a UID proves it works.
+    setDiag((d) => (d.chip === 'ok' ? d : { ...d, chip: 'ok' }))
     const uid = match[1].toUpperCase()
     const now = Date.now()
     if (lastRef.current.uid === uid && now - lastRef.current.at < REPEAT_WINDOW_MS) return
     lastRef.current = { uid, at: now }
     onUidRef.current(uid)
-  }, [])
+  }, [pushLog])
 
-  const sendCommand = useCallback(async (command: 'ALERT' | 'OK') => {
+  const sendCommand = useCallback(async (command: ReaderCommand) => {
     const writer = writerRef.current
     if (!writer) return
     try {
+      pushLog('out', command)
       await writer.write(new TextEncoder().encode(`${command}\n`))
     } catch {
       /* port closed */
     }
-  }, [])
+  }, [pushLog])
 
   const disconnect = useCallback(async () => {
     try {
@@ -91,6 +136,10 @@ export function useRfidReader(onUid: (uid: string) => void) {
       writerRef.current = port.writable.getWriter()
     }
     setStatus('connected')
+    setDiag(EMPTY_DIAG)
+    // Opening the port resets the Uno: it prints READY after ~2 s. Ask anyway,
+    // in case the board does not reset (some clones) and READY was missed.
+    const pingTimer = window.setTimeout(() => void sendCommand('PING'), 2500)
 
     let failed = false
     try {
@@ -110,6 +159,7 @@ export function useRfidReader(onUid: (uid: string) => void) {
     } catch {
       failed = true
     } finally {
+      window.clearTimeout(pingTimer)
       try {
         writerRef.current?.releaseLock()
       } catch {
@@ -122,7 +172,7 @@ export function useRfidReader(onUid: (uid: string) => void) {
       portRef.current = null
       setStatus(failed ? 'error' : 'disconnected')
     }
-  }, [handleLine])
+  }, [handleLine, sendCommand])
 
   useEffect(() => {
     return () => {
@@ -130,5 +180,5 @@ export function useRfidReader(onUid: (uid: string) => void) {
     }
   }, [])
 
-  return { status, connect, disconnect, sendCommand }
+  return { status, connect, disconnect, sendCommand, diag }
 }

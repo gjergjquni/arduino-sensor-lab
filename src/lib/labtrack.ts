@@ -1,6 +1,6 @@
 import type { Equipment, LabEvent, Loan, LoanRequest, Sighting, Zone } from '../types/labtrack'
 import { equipment } from '../data/labtrack/equipment'
-import { canonicalZoneId, findZoneByTagUid, getZone } from '../data/labtrack/zones'
+import { canonicalZoneId, findZoneByTagUid, getZone, zones } from '../data/labtrack/zones'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -41,6 +41,31 @@ export function findZoneByTag(uid: string) {
   return findZoneByTagUid(uid)
 }
 
+/** Zone id → the tag UID that marks it now (a placeholder until a real tag is linked). */
+export function zoneTagIndex(events: LabEvent[]): Map<string, string> {
+  const index = new Map(zones.map((z) => [z.id, z.tagUid]))
+  for (const ev of sortEvents(events)) {
+    if (ev.type === 'zone_tag_assigned') index.set(canonicalZoneId(ev.zoneId), ev.tagUid.toUpperCase())
+  }
+  return index
+}
+
+export type TagOwner = { kind: 'item'; item: Equipment } | { kind: 'zone'; zone: Zone }
+
+/** Who a tag UID belongs to right now, if anyone. */
+export function tagOwner(uid: string, tags: Map<string, Equipment>, zoneTags: Map<string, string>): TagOwner | null {
+  const key = uid.trim().toUpperCase()
+  const item = tags.get(key)
+  if (item) return { kind: 'item', item }
+  for (const [zoneId, zoneUid] of zoneTags) {
+    if (zoneUid.toUpperCase() === key) {
+      const zone = getZone(zoneId)
+      if (zone) return { kind: 'zone', zone }
+    }
+  }
+  return null
+}
+
 /**
  * QR labels carry the item or zone id rather than the RFID UID, so a printed
  * label stays valid after a real RFID tag is linked.
@@ -55,7 +80,11 @@ export type ResolvedCode =
   | { kind: 'item'; item: Equipment }
   | { kind: 'unknown'; uid: string }
 
-export function resolveCode(raw: string, tags: Map<string, Equipment>): ResolvedCode {
+export function resolveCode(
+  raw: string,
+  tags: Map<string, Equipment>,
+  zoneTags: Map<string, string> = new Map(),
+): ResolvedCode {
   const code = raw.trim()
   const upper = code.toUpperCase()
   if (upper.startsWith('LT-ZONE:')) {
@@ -66,6 +95,8 @@ export function resolveCode(raw: string, tags: Map<string, Equipment>): Resolved
     const item = [...tags.values()].find((e) => e.id.toLowerCase() === id)
     if (item) return { kind: 'item', item }
   } else {
+    const owner = tagOwner(upper, tags, zoneTags)
+    if (owner?.kind === 'zone') return { kind: 'zone', zone: owner.zone }
     const zone = findZoneByTag(upper)
     if (zone) return { kind: 'zone', zone }
     const item = tags.get(upper)

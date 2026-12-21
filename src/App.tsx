@@ -16,6 +16,7 @@ import { LabTrackItemPage } from './pages/LabTrackItemPage'
 import { LabTrackAuditPage } from './pages/LabTrackAuditPage'
 import { LabTrackReportsPage } from './pages/LabTrackReportsPage'
 import { LabTrackLabelsPage } from './pages/LabTrackLabelsPage'
+import { LabTrackSetupPage } from './pages/LabTrackSetupPage'
 import { I18nProvider } from './components/I18nProvider'
 import { AuthProvider } from './components/auth/AuthProvider'
 import { AuthGate, RequireAdmin, RequireProfessor, RoleHome } from './components/auth/guards'
@@ -75,6 +76,14 @@ export default function App() {
                     element={
                       <RequireProfessor>
                         <LabTrackReportsPage />
+                      </RequireProfessor>
+                    }
+                  />
+                  <Route
+                    path="setup"
+                    element={
+                      <RequireProfessor>
+                        <LabTrackSetupPage />
                       </RequireProfessor>
                     }
                   />

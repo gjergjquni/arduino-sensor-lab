@@ -141,4 +141,8 @@ Sistemi për menaxhimin, gjurmimin dhe huazimin e pajisjeve të laboratorit për
 3. Instaloni librarinë **MFRC522** nga Library Manager dhe ngarkoni sketch-in.
 4. Mbyllni Serial Monitor, hapni LabTrack në **Chrome ose Edge** dhe shtypni "Lidh lexuesin".
 
+**Udhëzuesi hap pas hapi:** si profesoreshë hapni **RFID** në menu (`/labtrack/setup`). Faqja ju çon në 11 hapa: nga pjesët dhe lidhjet deri te një huazim i plotë me një pajisje. Hapat me ⚡ shënohen vetë kur faqja sheh lexuesin, kartat dhe skanimet. Versioni me tekst: [`docs/RFID-SETUP.md`](docs/RFID-SETUP.md).
+
+Protokolli serial (9600 baud): Arduino dërgon `READY LabTrack v2`, `RC522:OK 0x92` / `RC522:NOT_FOUND`, `UID:XXXXXXXX`, `PONG`; faqja dërgon `OK`, `ALERT`, `PING`, `TEST`.
+
 Pa lexues, përdorni **Simulimin** ose kamerën QR. Sketch-i nuk është testuar ende në hardware.

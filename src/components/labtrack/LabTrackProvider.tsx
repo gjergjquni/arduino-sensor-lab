@@ -24,9 +24,16 @@ import {
   openLoanFor,
   resolveCode,
   tagIndex,
+  tagOwner,
+  zoneTagIndex,
 } from '../../lib/labtrack'
 import { backend } from '../../lib/backend'
-import { useRfidReader, type ReaderStatus } from '../../hooks/useRfidReader'
+import {
+  useRfidReader,
+  type ReaderCommand,
+  type ReaderDiagnostics,
+  type ReaderStatus,
+} from '../../hooks/useRfidReader'
 import { useI18n } from '../../hooks/useI18n'
 import { useAuth } from '../../hooks/useAuth'
 
@@ -50,6 +57,8 @@ export interface LabTrackContextValue {
   requests: LoanRequest[]
   sightings: Map<string, Sighting>
   tags: Map<string, Equipment>
+  /** Zone id → the tag UID marking it now. */
+  zoneTags: Map<string, string>
 
   mode: StationMode
   setMode: (mode: StationMode) => void
@@ -57,6 +66,8 @@ export interface LabTrackContextValue {
   setZoneId: (id: string | null) => void
   messages: StationMessage[]
   lastUnknownUid: string | null
+  /** The last code scanned by any means, known or not, with when it was scanned. */
+  lastScan: { uid: string; at: number; source: ScanSource } | null
   auditIds: string[]
   clearAudit: () => void
   finishAudit: () => number
@@ -66,7 +77,9 @@ export interface LabTrackContextValue {
   approveRequest: (request: LoanRequest) => void
   declineRequest: (request: LoanRequest, reason?: string) => void
   requestLoan: (equipmentId: string, days: number, note?: string) => Promise<boolean>
-  linkTag: (equipmentId: string, uid: string) => void
+  /** Returns false (and says why) when the tag already belongs to something else. */
+  linkTag: (equipmentId: string, uid: string) => boolean
+  linkZoneTag: (zoneId: string, uid: string) => boolean
   initInventory: () => void
   canResetDemo: boolean
   resetDemo: () => void
@@ -76,6 +89,8 @@ export interface LabTrackContextValue {
   disconnectReader: () => void
   /** Sends ALERT / OK to the Arduino buzzer when the reader is connected. */
   signalReader: (kind: 'ALERT' | 'OK') => void
+  sendReaderCommand: (command: ReaderCommand) => void
+  readerDiag: ReaderDiagnostics
 }
 
 export const LabTrackContext = createContext<LabTrackContextValue | null>(null)
@@ -91,6 +106,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
   const [zoneId, setZoneIdState] = useState<string | null>(null)
   const [messages, setMessages] = useState<StationMessage[]>([])
   const [lastUnknownUid, setLastUnknownUid] = useState<string | null>(null)
+  const [lastScan, setLastScan] = useState<LabTrackContextValue['lastScan']>(null)
   const [auditScans, setAuditScans] = useState<{ equipmentId: string; source: ScanSource }[]>([])
   const auditIds = useMemo(() => auditScans.map((s) => s.equipmentId), [auditScans])
 
@@ -120,6 +136,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
   const requests = useMemo(() => deriveRequests(events), [events])
   const sightings = useMemo(() => lastSightings(events), [events])
   const tags = useMemo(() => tagIndex(events), [events])
+  const zoneTags = useMemo(() => zoneTagIndex(events), [events])
 
   const say = useCallback((ok: boolean, text: string) => {
     setMessages((prev) => [{ id: newId('msg'), ok, text }, ...prev].slice(0, 6))
@@ -163,7 +180,8 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
         return
       }
       const at = new Date().toISOString()
-      const resolved = resolveCode(code, tags)
+      setLastScan({ uid: code.trim().toUpperCase(), at: Date.now(), source })
+      const resolved = resolveCode(code, tags, zoneTags)
 
       if (resolved.kind === 'zone') {
         if (mode === 'zone' || mode === 'audit') {
@@ -247,7 +265,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
         say(true, t('msg_audit_found', { item: name }))
       }
     },
-    [role, mode, zoneId, tags, loans, lang, auditIds, me.id, t, say, append, setZoneId, nameOf],
+    [role, mode, zoneId, tags, zoneTags, loans, lang, auditIds, me.id, t, say, append, setZoneId, nameOf],
   )
 
   const createLoan = useCallback(
@@ -317,15 +335,51 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     [append, me.id],
   )
 
+  /** A tag can belong to one item or zone only; says who has it when it is taken. */
+  const tagTaken = useCallback(
+    (uid: string, self: { itemId?: string; zoneId?: string }) => {
+      const owner = tagOwner(uid, tags, zoneTags)
+      if (!owner) return false
+      if (owner.kind === 'item' && owner.item.id !== self.itemId) {
+        say(false, t('msg_tag_taken_item', { uid, item: pick(lang, owner.item.name) }))
+        return true
+      }
+      if (owner.kind === 'zone' && owner.zone.id !== self.zoneId) {
+        say(false, t('msg_tag_taken_zone', { uid, zone: owner.zone.code }))
+        return true
+      }
+      return false
+    },
+    [tags, zoneTags, say, t, lang],
+  )
+
   const linkTag = useCallback(
-    (equipmentId: string, uid: string) => {
+    (equipmentId: string, raw: string) => {
+      const uid = raw.trim().toUpperCase()
+      if (!uid || tagTaken(uid, { itemId: equipmentId })) return false
       void append([
         { id: newId('ev'), type: 'tag_assigned', at: new Date().toISOString(), by: me.id, equipmentId, tagUid: uid },
       ])
       setLastUnknownUid(null)
       say(true, t('msg_tag_linked', { uid, item: itemName(equipmentId) }))
+      return true
     },
-    [append, me.id, say, t, itemName],
+    [append, me.id, say, t, itemName, tagTaken],
+  )
+
+  const linkZoneTag = useCallback(
+    (zoneId: string, raw: string) => {
+      const uid = raw.trim().toUpperCase()
+      const zone = getZone(zoneId)
+      if (!uid || !zone || tagTaken(uid, { zoneId: zone.id })) return false
+      void append([
+        { id: newId('ev'), type: 'zone_tag_assigned', at: new Date().toISOString(), by: me.id, zoneId: zone.id, tagUid: uid },
+      ])
+      setLastUnknownUid(null)
+      say(true, t('msg_zone_tag_linked', { uid, zone: zone.code }))
+      return true
+    },
+    [append, me.id, say, t, tagTaken],
   )
 
   const initInventory = useCallback(() => {
@@ -355,6 +409,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     setAuditScans([])
     setMessages([])
     setLastUnknownUid(null)
+    setLastScan(null)
     setMode('zone')
   }, [reload])
 
@@ -375,12 +430,14 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     requests,
     sightings,
     tags,
+    zoneTags,
     mode,
     setMode,
     zoneId,
     setZoneId,
     messages,
     lastUnknownUid,
+    lastScan,
     auditIds,
     clearAudit: () => setAuditScans([]),
     finishAudit,
@@ -390,6 +447,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     declineRequest,
     requestLoan,
     linkTag,
+    linkZoneTag,
     initInventory,
     canResetDemo: backend.mode === 'demo' && isStaff(role),
     resetDemo,
@@ -397,6 +455,8 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     connectReader: () => void reader.connect(),
     disconnectReader: () => void reader.disconnect(),
     signalReader,
+    sendReaderCommand: (command: ReaderCommand) => void reader.sendCommand(command),
+    readerDiag: reader.diag,
   }
 
   return <LabTrackContext.Provider value={value}>{children}</LabTrackContext.Provider>

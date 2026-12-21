@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useLabTrack } from '../../hooks/useLabTrack'
 import { getZone, zones } from '../../data/labtrack/zones'
 import { pick, type TKey } from '../../data/labtrack/i18n'
@@ -29,6 +30,7 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
     setMode,
     zoneId,
     tags,
+    zoneTags,
     messages,
     handleScan,
     readerStatus,
@@ -77,6 +79,10 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
         )}
       </div>
 
+      <p className="lt-setup-link">
+        <Link to="/labtrack/setup">{t('setup_guide_link')} →</Link>
+      </p>
+
       <CameraScanner onCode={(code) => handleScan(code, 'camera')} />
 
       {!auditMode && (
@@ -118,8 +124,8 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
             <option value="">—</option>
             <optgroup label={t('group_zones')}>
               {zones.map((z) => (
-                <option key={z.id} value={z.tagUid}>
-                  {z.code} · {pick(lang, z.name)} ({z.tagUid})
+                <option key={z.id} value={zoneTags.get(z.id) ?? z.tagUid}>
+                  {z.code} · {pick(lang, z.name)} ({zoneTags.get(z.id) ?? z.tagUid})
                 </option>
               ))}
             </optgroup>

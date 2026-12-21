@@ -63,6 +63,8 @@ export function LabTrackItemPage() {
         return t('ev_return', { zone: getZone(ev.zoneId)?.code ?? ev.zoneId })
       case 'tag_assigned':
         return t('ev_tag', { uid: ev.tagUid })
+      case 'zone_tag_assigned':
+        return t('ev_zone_tag', { uid: ev.tagUid, zone: getZone(ev.zoneId)?.code ?? ev.zoneId })
     }
   }
 
