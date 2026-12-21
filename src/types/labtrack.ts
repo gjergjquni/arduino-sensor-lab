@@ -112,8 +112,16 @@ export interface TagAssignedEvent extends EventBase {
   tagUid: string
 }
 
+/** A real RFID tag (e.g. the white card) now marks a cabinet shelf or table. */
+export interface ZoneTagAssignedEvent extends EventBase {
+  type: 'zone_tag_assigned'
+  zoneId: string
+  tagUid: string
+}
+
 export type LabEvent =
   | ZoneScanEvent
+  | ZoneTagAssignedEvent
   | LoanCreatedEvent
   | CheckoutScanEvent
   | ReturnScanEvent
@@ -155,4 +163,5 @@ export interface Sighting {
   at: string
 }
 
-export type StationMode = 'zone' | 'checkout' | 'return' | 'audit'
+/** quick: one scan lends the item, the next scan brings it back to its shelf. */
+export type StationMode = 'quick' | 'zone' | 'checkout' | 'return' | 'audit'

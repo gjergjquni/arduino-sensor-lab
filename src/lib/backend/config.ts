@@ -4,18 +4,18 @@ export const SUPABASE_URL: string = env.VITE_SUPABASE_URL ?? ''
 export const SUPABASE_ANON_KEY: string = env.VITE_SUPABASE_ANON_KEY ?? ''
 export const isSupabaseConfigured = SUPABASE_URL !== '' && SUPABASE_ANON_KEY !== ''
 
-/** Explicit override: php | supabase | demo */
+/** Explicit override: php | supabase | demo | live (demo accounts + events shared live via ntfy.sh) */
 export const BACKEND_OVERRIDE = (env.VITE_BACKEND ?? '').trim().toLowerCase()
 
 /**
  * Production ZIP for the professor uses PHP+MySQL.
  * Local `npm run dev` stays on demo unless VITE_BACKEND=php (and MySQL is running).
  */
-export type BackendMode = 'php' | 'supabase' | 'demo'
+export type BackendMode = 'php' | 'supabase' | 'demo' | 'live'
 
 export function resolveBackendMode(): BackendMode {
-  if (BACKEND_OVERRIDE === 'php' || BACKEND_OVERRIDE === 'supabase' || BACKEND_OVERRIDE === 'demo') {
-    return BACKEND_OVERRIDE
+  if (['php', 'supabase', 'demo', 'live'].includes(BACKEND_OVERRIDE)) {
+    return BACKEND_OVERRIDE as BackendMode
   }
   if (isSupabaseConfigured) return 'supabase'
   if (env.PROD) return 'php'

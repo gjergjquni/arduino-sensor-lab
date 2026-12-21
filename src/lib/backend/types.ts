@@ -75,7 +75,7 @@ export interface AdminApi {
 }
 
 export interface Backend {
-  mode: 'demo' | 'supabase' | 'php'
+  mode: 'demo' | 'supabase' | 'php' | 'live'
 
   /** Throws AuthError when a session exists but is not allowed (e.g. wrong email domain). */
   getCurrentProfile(): Promise<Profile | null>

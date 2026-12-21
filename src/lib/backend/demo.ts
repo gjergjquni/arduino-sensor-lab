@@ -7,7 +7,7 @@ import { newId } from '../labtrack'
 
 const USERS_KEY = 'asl-demo-users-v1'
 const SESSION_KEY = 'asl-demo-session-v1'
-const EVENTS_KEY = 'asl-labtrack-v2'
+const EVENTS_KEY = 'asl-labtrack-v3'
 const SETTINGS_KEY = 'asl-demo-settings-v1'
 
 function read<T>(key: string, fallback: () => T): T {

@@ -29,6 +29,7 @@ const professorLinks: NavItem[] = [
   { to: '/labtrack/audit', label: 'nav_audit' },
   { to: '/labtrack/reports', label: 'nav_reports' },
   { to: '/labtrack/labels', label: 'nav_labels' },
+  { to: '/labtrack/setup', label: 'nav_setup' },
   { to: '/sensors', label: 'nav_sensors' },
   { to: '/learn', label: 'nav_learn', end: true },
   { to: '/simulator', label: 'nav_simulator' },
@@ -41,6 +42,7 @@ const adminLinks: NavItem[] = [
   { to: '/labtrack/audit', label: 'nav_audit' },
   { to: '/labtrack/reports', label: 'nav_reports' },
   { to: '/labtrack/labels', label: 'nav_labels' },
+  { to: '/labtrack/setup', label: 'nav_setup' },
 ]
 
 const roleLabel: Record<Role, TKey> = {
