@@ -3219,3 +3219,22 @@ p {
 .lt-quick input {
   width: 80px;
 }
+
+.lt-live {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.lt-live-on {
+  color: var(--ok);
+}
+
+.lt-live-badge {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--teal-800);
+}

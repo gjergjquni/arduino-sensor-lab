@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLabTrack } from '../../hooks/useLabTrack'
 import { useAuth } from '../../hooks/useAuth'
+import { useLivePresence } from '../../hooks/useLivePresence'
 import { getZone, zones } from '../../data/labtrack/zones'
 import { pick, type TKey } from '../../data/labtrack/i18n'
 import { isStaff, type StationMode } from '../../types/labtrack'
@@ -44,6 +45,7 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
     setQuickDays,
   } = useLabTrack()
   const { students } = useAuth()
+  const live = useLivePresence()
 
   const [simUid, setSimUid] = useState('')
   const [manualUid, setManualUid] = useState('')
@@ -86,6 +88,20 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
           )
         )}
       </div>
+
+      {live.enabled && readerStatus !== 'connected' && (
+        <p className={live.online ? 'lt-live lt-live-on' : 'lt-live'}>
+          <span aria-hidden>{live.online ? '🟢' : '⚪'}</span>{' '}
+          {t(live.online ? 'live_reader_online' : 'live_reader_offline')}
+          {live.lastAt && !live.online && (
+            <span className="muted">
+              {' '}
+              · {t('live_reader_seen', { time: new Date(live.lastAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })}
+            </span>
+          )}
+        </p>
+      )}
+      {live.enabled && <p className="lt-live-badge">📡 {t('live_badge')}</p>}
 
       <p className="lt-setup-link">
         <Link to="/labtrack/setup">{t('setup_guide_link')} →</Link>

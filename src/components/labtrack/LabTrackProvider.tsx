@@ -28,6 +28,8 @@ import {
   zoneTagIndex,
 } from '../../lib/labtrack'
 import { backend } from '../../lib/backend'
+import { publishPresence } from '../../lib/liveRelay'
+import { equipment } from '../../data/labtrack/equipment'
 import {
   useRfidReader,
   type ReaderCommand,
@@ -120,6 +122,12 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
 
   const profileNameRef = useRef(profileName)
   profileNameRef.current = profileName
+  const langRef = useRef(lang)
+  langRef.current = lang
+  const tRef = useRef(t)
+  tRef.current = t
+  const wasConnectedRef = useRef(false)
+  const sayRef = useRef<(ok: boolean, text: string) => void>(() => undefined)
   const signalReaderRef = useRef<(kind: 'ALERT' | 'OK') => void>(() => undefined)
 
   const reload = useCallback(async () => {
@@ -134,6 +142,12 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     void reload()
     return backend.subscribeEvents((ev) => {
       setEvents((prev) => (prev.some((e) => e.id === ev.id) ? prev : [...prev, ev]))
+      // Scans made on another device (the laptop with the reader).
+      if (ev.type === 'checkout_scan' || ev.type === 'return_scan') {
+        const item = equipment.find((e) => e.id === ev.equipmentId)
+        const name = item ? pick(langRef.current, item.name) : '?'
+        sayRef.current(true, tRef.current(ev.type === 'checkout_scan' ? 'msg_live_out' : 'msg_live_in', { item: name }))
+      }
       if ('studentId' in ev && !profileNameRef.current(ev.studentId)) void refreshProfiles()
     }, () => void reload())
   }, [reload, refreshProfiles])
@@ -149,6 +163,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
   const say = useCallback((ok: boolean, text: string) => {
     setMessages((prev) => [{ id: newId('msg'), ok, text }, ...prev].slice(0, 6))
   }, [])
+  sayRef.current = say
 
   /** Shows the change at once and rolls it back if the backend refuses it. */
   const append = useCallback(
@@ -467,6 +482,22 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
 
   const onReaderUid = useCallback((uid: string) => handleScan(uid, 'reader'), [handleScan])
   const reader = useRfidReader(onReaderUid)
+
+  // Live mode: tell other devices whether this laptop's reader is connected.
+  useEffect(() => {
+    if (backend.mode !== 'live' || !isStaff(role)) return
+    const connected = reader.status === 'connected'
+    const send = () => void publishPresence(me.id, connected ? 'connected' : 'disconnected').catch(() => undefined)
+    if (!connected) {
+      if (wasConnectedRef.current) send()
+      wasConnectedRef.current = false
+      return
+    }
+    wasConnectedRef.current = true
+    send()
+    const timer = window.setInterval(send, 60_000)
+    return () => window.clearInterval(timer)
+  }, [reader.status, role, me.id])
   const signalReader = useCallback((kind: 'ALERT' | 'OK') => void reader.sendCommand(kind), [reader.sendCommand])
   signalReaderRef.current = signalReader
 
@@ -505,7 +536,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     linkTag,
     linkZoneTag,
     initInventory,
-    canResetDemo: backend.mode === 'demo' && isStaff(role),
+    canResetDemo: (backend.mode === 'demo' || backend.mode === 'live') && isStaff(role),
     resetDemo,
     readerStatus: reader.status,
     connectReader: () => void reader.connect(),
