@@ -17,7 +17,7 @@ interface SetupState {
   open: string | null
 }
 
-const DEFAULT_ITEM = 'eq-ky026'
+const DEFAULT_ITEM = 'eq-sensor-kit'
 
 function loadState(): SetupState {
   const item = equipment.find((e) => e.id === DEFAULT_ITEM) ?? equipment[0]

@@ -30,7 +30,18 @@ function users(): DemoAccount[] {
   const admin = demoAccounts.find((u) => u.role === 'admin')
   return admin && !list.some((u) => u.id === admin.id || u.email === admin.email) ? [admin, ...list] : list
 }
-const events = () => read<LabEvent[]>(EVENTS_KEY, () => buildSeedEvents())
+/**
+ * The starting placement always follows the current inventory, so items
+ * added to the catalog show up on their shelves in browsers that saved
+ * events before. Real scans and loans are kept as they are.
+ */
+const events = () => {
+  const saved = read<LabEvent[]>(EVENTS_KEY, () => buildSeedEvents())
+  const oldSeedAt = new Map(saved.filter((e) => e.id.startsWith('seed-scan-')).map((e) => [e.id, e.at]))
+  // A saved seed keeps its time, so later real scans still come after it.
+  const seed = buildSeedEvents().map((e) => ({ ...e, at: oldSeedAt.get(e.id) ?? e.at }))
+  return [...seed, ...saved.filter((e) => !e.id.startsWith('seed-scan-'))]
+}
 const settings = () =>
   read<AppSettings>(SETTINGS_KEY, () => ({
     professorCode: DEMO_PROFESSOR_CODE,

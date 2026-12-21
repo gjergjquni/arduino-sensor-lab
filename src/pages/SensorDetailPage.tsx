@@ -5,7 +5,7 @@ import { WiringDiagram } from '../components/sensors/WiringDiagram'
 import { CodeBlock } from '../components/sensors/CodeBlock'
 import { SensorIcon } from '../components/icons/SensorIcon'
 import { useProgress } from '../hooks/useProgress'
-import { equipment } from '../data/labtrack/equipment'
+import { kitsWithSensor } from '../data/labtrack/equipment'
 import { getZone } from '../data/labtrack/zones'
 import { formatDate, formatDateTime } from '../data/labtrack/i18n'
 import { openLoanFor } from '../lib/labtrack'
@@ -24,9 +24,7 @@ export function SensorDetailPage() {
   const { sightings, loans, nameOf } = useLabTrack()
   const labItems = useMemo(() => {
     if (!sensor) return []
-    return equipment
-      .filter((e) => e.sensorSlug === sensor.slug)
-      .map((item) => ({ item, seen: sightings.get(item.id), loan: openLoanFor(loans, item.id) }))
+    return kitsWithSensor(sensor.slug).map((item) => ({ item, seen: sightings.get(item.id), loan: openLoanFor(loans, item.id) }))
   }, [sensor, sightings, loans])
 
   if (!sensor) {
@@ -210,6 +208,7 @@ export function SensorDetailPage() {
           {labItems.length > 0 && (
             <section className="panel">
               <h2>Ku ndodhet në laborator?</h2>
+              <p className="muted">Ky sensor është brenda çdo Kit-i me 37 sensorë.</p>
               <ul className="list-check">
                 {labItems.map(({ item, seen, loan }) => {
                   const zone = seen ? getZone(seen.zoneId) : undefined

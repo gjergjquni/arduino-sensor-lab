@@ -5,6 +5,7 @@ import { PlaceholderBadge } from '../components/labtrack/PlaceholderBadge'
 import { ShowInCabinet } from '../components/labtrack/ShowInCabinet'
 import { getZone } from '../data/labtrack/zones'
 import { isPlaceholderTag } from '../data/labtrack/equipment'
+import { sensors } from '../data/sensors'
 import { formatDate, formatDateTime, pick, type TKey } from '../data/labtrack/i18n'
 import { eventsForItem, openLoanFor, returnedLate } from '../lib/labtrack'
 import { isStaff, type LabEvent, type ScanSource } from '../types/labtrack'
@@ -136,6 +137,28 @@ export function LabTrackItemPage() {
               )}
             </div>
           </section>
+
+          {item.contents && (
+            <section className="panel">
+              <h2>
+                {lang === 'en' ? 'Inside this kit' : 'Brenda këtij kiti'} ({item.contents.length})
+              </h2>
+              <ul className="kit-contents">
+                {sensors
+                  .filter((s) => item.contents!.includes(s.slug))
+                  .map((s) => (
+                    <li key={s.slug}>
+                      <Link to={`/sensors/${s.slug}`}>
+                        {s.image && <img src={s.image} alt="" loading="lazy" />}
+                        <span>
+                          <strong>{s.code}</strong> {s.name.replace(`${s.code} `, '')}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          )}
 
           {isProfessor && (
           <section className="panel">

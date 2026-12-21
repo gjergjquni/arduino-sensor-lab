@@ -40,6 +40,8 @@ export interface Equipment {
   homeZoneId: string
   /** Links the item to its lesson in the sensor library. */
   sensorSlug?: string
+  /** Kits only: the library sensors (slugs) inside the box. */
+  contents?: string[]
   placeholder: boolean
 }
 

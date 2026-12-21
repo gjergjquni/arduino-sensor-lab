@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import type { Sensor } from '../../types/sensor'
 import { SensorIcon } from '../icons/SensorIcon'
 import { ShowInCabinet } from '../labtrack/ShowInCabinet'
-import { equipment } from '../../data/labtrack/equipment'
+import { kitsWithSensor } from '../../data/labtrack/equipment'
 
 export function SensorCard({ sensor, index = 0 }: { sensor: Sensor; index?: number }) {
-  const labItem = equipment.find((e) => e.sensorSlug === sensor.slug)
+  const labItem = kitsWithSensor(sensor.slug)[0]
   return (
     <article
       className="sensor-card"

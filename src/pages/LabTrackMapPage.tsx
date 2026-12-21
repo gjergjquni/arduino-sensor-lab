@@ -9,6 +9,10 @@ import { ShowInCabinet } from '../components/labtrack/ShowInCabinet'
 import type { CabinetItem } from '../components/labtrack/Cabinet3D'
 import { getZone, zones } from '../data/labtrack/zones'
 import { getEquipment } from '../data/labtrack/equipment'
+import { sensors } from '../data/sensors'
+
+/** Kit contents, searchable: "KY-026" or "Flame" finds the kits. */
+const sensorText = new Map(sensors.map((s) => [s.slug, `${s.code} ${s.name}`]))
 import { formatDate, formatDateTime, pick } from '../data/labtrack/i18n'
 import { openLoanFor } from '../lib/labtrack'
 import { isStaff, type Equipment } from '../types/labtrack'
@@ -19,6 +23,8 @@ const Cabinet3D = lazy(() => import('../components/labtrack/Cabinet3D'))
 function boxLabel(name: string): string {
   const ky = /^(KY-\d+)/.exec(name)
   if (ky) return ky[1]
+  const kit = /(?:Kit me 37 sensorë|37 Sensor Kit) #(\d+)/.exec(name)
+  if (kit) return `Kit #${kit[1]}`
   return name.length > 11 ? `${name.slice(0, 10)}…` : name
 }
 
@@ -77,7 +83,7 @@ export function LabTrackMapPage({ view = '3d' }: { view?: '3d' | '2d' }) {
   const matches = useMemo(() => {
     if (!q) return []
     return items.filter((e) =>
-      [e.name.sq, e.name.en, e.category.sq, e.category.en, e.tagUid]
+      [e.name.sq, e.name.en, e.category.sq, e.category.en, e.tagUid, ...(e.contents ?? []).map((c) => sensorText.get(c) ?? '')]
         .join(' ')
         .toLowerCase()
         .includes(q),

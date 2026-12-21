@@ -8,7 +8,7 @@ import type { CheckoutScanEvent, Equipment, ReturnScanEvent } from '../types/lab
 /** Always on the board, even before they have a real tag. */
 const FEATURED = ['eq-ipad', 'eq-sensor-kit']
 
-const ICON: Record<string, string> = { 'eq-ipad': '📱', 'eq-sensor-kit': '🧰' }
+const iconFor = (id: string) => (id.startsWith('eq-ipad') ? '📱' : id.startsWith('eq-sensor-kit') ? '🧰' : '🏷️')
 
 /** Counting starts from this time; "Start over" moves it to now. */
 const SINCE_KEY = 'asl-counter-since-v1'
@@ -165,7 +165,7 @@ export function LabTrackCounterPage() {
             >
               <div className="counter-title">
                 <span className="counter-icon" aria-hidden>
-                  {ICON[item.id] ?? '🏷️'}
+                  {iconFor(item.id)}
                 </span>
                 <h2>{pick(lang, item.name)}</h2>
               </div>
