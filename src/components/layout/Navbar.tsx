@@ -18,6 +18,7 @@ const studentLinks: NavItem[] = [
   { to: '/sensors', label: 'nav_sensors' },
   { to: '/learn', label: 'nav_learn', end: true },
   { to: '/projects', label: 'nav_projects' },
+  { to: '/simulator', label: 'nav_simulator' },
   { to: '/learn/quiz', label: 'nav_quiz' },
   { to: '/creators', label: 'nav_creators' },
 ]
@@ -30,6 +31,7 @@ const professorLinks: NavItem[] = [
   { to: '/labtrack/labels', label: 'nav_labels' },
   { to: '/sensors', label: 'nav_sensors' },
   { to: '/learn', label: 'nav_learn', end: true },
+  { to: '/simulator', label: 'nav_simulator' },
 ]
 
 const adminLinks: NavItem[] = [
