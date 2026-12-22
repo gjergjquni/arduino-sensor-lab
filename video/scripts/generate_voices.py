@@ -4,7 +4,7 @@ Reads video/script/narration.json and writes, per segment:
   video/public/voice/<id>.mp3          the audio
   video/public/voice/<id>.json         character timestamps (for subtitles)
 Key: env ELEVENLABS_API_KEY (any value works where a proxy injects the real key).
-Usage: python3 video/scripts/generate_voices.py [segment ids...]
+Usage: [VOICE_LANG=sq] python3 video/scripts/generate_voices.py [segment ids...]
 """
 import base64
 import json
@@ -14,8 +14,13 @@ import sys
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-cfg = json.load(open(os.path.join(ROOT, 'script', 'narration.json'), encoding='utf-8'))
-out_dir = os.path.join(ROOT, 'public', 'voice')
+LANG = os.environ.get('VOICE_LANG', 'en')  # 'sq' = Albanian version
+SFX = '' if LANG == 'en' else f'.{LANG}'
+cfg = json.load(open(os.path.join(ROOT, 'script', f'narration{SFX}.json'), encoding='utf-8'))
+out_dir = os.path.join(ROOT, 'public', 'voice' if LANG == 'en' else f'voice-{LANG}')
+# multilingual_v2 has no Albanian; eleven_v3 reads it (auto-detected: the API
+# refuses language_code 'sq', so Albanian is not an officially listed language)
+MODEL = os.environ.get('VOICE_MODEL', 'eleven_multilingual_v2' if LANG == 'en' else 'eleven_v3')
 os.makedirs(out_dir, exist_ok=True)
 key = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
 only = set(sys.argv[1:])
@@ -26,8 +31,8 @@ def tts(seg, speed):
     voice = cfg['voices'][seg['narrator']]
     body = {
         'text': seg['text'],
-        'model_id': 'eleven_multilingual_v2',
-        'voice_settings': {'stability': 0.55, 'similarity_boost': 0.75, 'style': 0.15, 'use_speaker_boost': True, 'speed': speed},
+        'model_id': MODEL,
+        'voice_settings': {'stability': 0.55 if MODEL != 'eleven_v3' else 0.5, 'similarity_boost': 0.75, 'style': 0.15, 'use_speaker_boost': True, 'speed': speed},
     }
     req = urllib.request.Request(
         f"https://api.elevenlabs.io/v1/text-to-speech/{voice['voiceId']}/with-timestamps?output_format=mp3_44100_128",

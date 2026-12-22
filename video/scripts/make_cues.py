@@ -9,7 +9,10 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-cfg = json.load(open(os.path.join(ROOT, 'script', 'narration.json'), encoding='utf-8'))
+LANG = os.environ.get('VOICE_LANG', 'en')  # 'sq' = Albanian narration
+SFX = '' if LANG == 'en' else f'.{LANG}'
+VOICE_DIR = 'voice' if LANG == 'en' else f'voice-{LANG}'
+cfg = json.load(open(os.path.join(ROOT, 'script', f'narration{SFX}.json'), encoding='utf-8'))
 VOICE_OFFSET = 1.0  # narration starts 1 s into each 30 s scene
 WPS = 2.45          # estimated pace without audio (~147 words/min)
 MAX = 84            # characters per cue (two lines of ~42)
@@ -44,7 +47,7 @@ for seg in cfg['segments']:
     base = seg['start'] + VOICE_OFFSET
     text = seg['text']
     parts = chunks(text)
-    voice_json = os.path.join(ROOT, 'public', 'voice', f"{seg['id']}.json")
+    voice_json = os.path.join(ROOT, 'public', VOICE_DIR, f"{seg['id']}.json")
     align = None
     audio_dur = None
     if os.path.exists(voice_json):
@@ -79,7 +82,7 @@ for k in range(len(cues) - 1):
     cues[k]['end'] = min(cues[k]['end'], cues[k + 1]['start'] - 0.04)
 
 os.makedirs(os.path.join(ROOT, 'src', 'data'), exist_ok=True)
-json.dump(cues, open(os.path.join(ROOT, 'src', 'data', 'cues.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump(cues, open(os.path.join(ROOT, 'src', 'data', f'cues{SFX}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
 def ts(x):
@@ -89,7 +92,7 @@ def ts(x):
 
 os.makedirs(os.path.join(ROOT, 'deliverables'), exist_ok=True)
 names = {k: v['name'] for k, v in cfg['voices'].items()}
-with open(os.path.join(ROOT, 'deliverables', 'Lab_STEAM_302_Arduino_Sensor_Lab.en.srt'), 'w', encoding='utf-8') as f:
+with open(os.path.join(ROOT, 'deliverables', f'Lab_STEAM_302_Arduino_Sensor_Lab.{LANG}.srt'), 'w', encoding='utf-8') as f:
     for n, c in enumerate(cues, 1):
         f.write(f"{n}\n{ts(c['start'])} --> {ts(c['end'])}\n{c['text']}\n\n")
-print(len(cues), 'cues', 'timed from audio' if any(os.path.exists(os.path.join(ROOT, 'public', 'voice', f"{s['id']}.json")) for s in cfg['segments']) else 'estimated')
+print(len(cues), 'cues', 'timed from audio' if any(os.path.exists(os.path.join(ROOT, 'public', VOICE_DIR, f"{s['id']}.json")) for s in cfg['segments']) else 'estimated')

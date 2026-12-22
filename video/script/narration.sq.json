@@ -1,0 +1,106 @@
+{
+  "voices": {
+    "gjergj": {
+      "name": "Gjergj Çuni",
+      "voiceId": "bIHbv24MWmeRgasZH58o",
+      "voiceName": "Will"
+    },
+    "jeta": {
+      "name": "Jeta Krasniqi",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "voiceName": "Sarah"
+    },
+    "armele": {
+      "name": "Armelë Thaçi",
+      "voiceId": "Xb7hH8MSUJpSbSDYk0k2",
+      "voiceName": "Alice"
+    }
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "start": 0,
+      "narrator": "gjergj",
+      "theme": "The problem",
+      "text": "Po sikur një laborator universitar të ishte më shumë se një dhomë plot pajisje? Po sikur burimet e tij të lidheshin me një sistem digjital që i ndihmon studentët të mësojnë dhe mësimdhënësit t'i menaxhojnë pajisjet? Të dish çka ka, ku ndodhet dhe kush e përdor, nuk duhet të varet nga kujtesa ose listat në letër. Në Universitetin e Prishtinës, ekipi ynë e trajtoi këtë sfidë përmes Internetit të Gjërave, duke e kthyer Lab STEAM 302 në një mjedis mësimor të lidhur."
+    },
+    {
+      "id": "s02",
+      "start": 30,
+      "narrator": "jeta",
+      "theme": "The integrated solution",
+      "text": "Ne e dizajnuam Arduino Sensor Lab si një platformë që lidh dy aspekte thelbësore të laboratorit: mësimin dhe menaxhimin e burimeve. Studentët mund ta eksplorojnë Arduinon, t'i kuptojnë sensorët dhe të ushtrojnë me aktivitete interaktive, ndërsa mësimdhënësit menaxhojnë pajisjet dhe ndjekin lëvizjet e regjistruara. Në vend të mjeteve të ndara, ndërtuam një sistem të integruar që i lidh aktivitetet mësimore me burimet fizike të laboratorit."
+    },
+    {
+      "id": "s03",
+      "start": 60,
+      "narrator": "armele",
+      "theme": "Learning through exploration",
+      "text": "Platforma jonë mësimore i njofton studentët me tridhjetë e shtatë modulet e Arduino Sensor Kit. Faqja e secilit modul shpjegon qëllimin, si funksionon, lidhjet dhe zbatimet praktike. Kuizet interaktive, kartelat mësimore dhe idetë për projekte e mbështesin mësimin, ndërsa shembujt e kodit i ndihmojnë studentët ta lidhin teorinë me inxhinierinë reale. Platforma nxit eksplorimin, jo mësimin përmendsh."
+    },
+    {
+      "id": "s04",
+      "start": 90,
+      "narrator": "gjergj",
+      "theme": "Interactive 3D learning",
+      "text": "Për ta bërë elektronikën më të afrueshme, zhvilluam edhe një simulator interaktiv 3D. Studentët mund të eksplorojnë qarqe, të kuptojnë komponentët, të ndjekin udhëzimet e lidhjes dhe të shohin si ndikon kodi i Arduinos në harduerin virtual. Kështu lidhen softueri dhe elektronika para eksperimenteve fizike. Të njëjtat parime inxhinierike i zbatuam edhe ne, kur zhvilluam sistemin RFID që i lidh pajisjet e laboratorit me platformën tonë."
+    },
+    {
+      "id": "s05",
+      "start": 120,
+      "narrator": "jeta",
+      "theme": "RFID hardware construction",
+      "text": "Në nivelin e harduerit, përdorim mikrokontrollerin Arduino Uno dhe lexuesin RFID RC522. Lexuesi komunikon me Arduinon përmes ndërfaqes SPI, me pina të veçantë për të dhënat, orën dhe zgjedhjen e çipit, si dhe me ushqim prej tre pikë tre voltësh, kurrë pesë volt. Dy tagje RFID i identifikojnë pajisjet tona të demonstrimit, dhe një kabllo USB e lidh mikrokontrollerin me kompjuterin."
+    },
+    {
+      "id": "s06",
+      "start": 150,
+      "narrator": "armele",
+      "theme": "Firmware and data flow",
+      "text": "Kur një tag RFID afrohet te lexuesi, identifikuesi i tij unik kapet nga RC522 dhe përpunohet nga firmware-i ynë në Arduino. Identifikuesi dërgohet përmes USB serial, me nëntëmijë e gjashtëqind baud, te kompjuteri. Përmes lidhjes Web Serial të shfletuesit, LabTrack e njeh pajisjen e regjistruar dhe e interpreton skanimin sipas modit aktual, duke e përditësuar gjendjen e pajisjes në sistemin tonë digjital."
+    },
+    {
+      "id": "s07",
+      "start": 180,
+      "narrator": "gjergj",
+      "theme": "Sensor Kit checkout",
+      "text": "Këtu bashkohen sistemi fizik dhe ai digjital. Një tag RFID është regjistruar për një Sensor Kit. Kur tagu skanohet për ta huazuar pajisjen, LabTrack e njeh atë dhe e regjistron daljen. Numëruesi i daljeve rritet, statusi i pajisjes ndryshon në jashtë, dhe lëvizja bëhet pjesë e historisë së regjistruar të sistemit."
+    },
+    {
+      "id": "s08",
+      "start": 210,
+      "narrator": "jeta",
+      "theme": "iPad checkout",
+      "text": "I njëjti proces vlen edhe për burime të tjera të regjistruara. Këtu, një tag i dytë RFID është i lidhur me një iPad. Kur skanohet, sistemi e identifikon tabletin veçmas nga Sensor Kit-i dhe e përditëson numëruesin e vet të lëvizjeve. Kjo tregon si një stacion i vetëm RFID mund të menaxhojë kategori të ndryshme pajisjesh pa i ngatërruar identitetet ose historitë e tyre."
+    },
+    {
+      "id": "s09",
+      "start": 240,
+      "narrator": "armele",
+      "theme": "The interactive digital laboratory",
+      "text": "Përtej numëruesve, krijuam një paraqitje digjitale interaktive të laboratorit. Kabineti tredimensional pasqyron zonat e ruajtjes, dy dyer me nga tri rafte, dhe u lejon përdoruesve të eksplorojnë raftet, të kërkojnë pajisje dhe ta kuptojnë disponueshmërinë e tyre të regjistruar. Harta përdor të njëjtat ngjarje skanimi si numëruesi, duke i lidhur lëvizjet fizike të pajisjeve me një pamje vizuale të laboratorit."
+    },
+    {
+      "id": "s10",
+      "start": 270,
+      "narrator": "gjergj",
+      "theme": "Returning both devices",
+      "text": "Kur pajisja kthehet, tagu i saj RFID skanohet sërish. Në Quick mode, LabTrack e kupton që pajisja është aktualisht e huazuar dhe e regjistron kthimin. Numëruesi i hyrjeve rritet, dhe pajisja regjistrohet përsëri në zonën e saj. Së bashku, këto veprime e plotësojnë një cikël të menaxhimit të pajisjeve, nga huazimi te kthimi, përmes një sistemi të vetëm të lidhur."
+    },
+    {
+      "id": "s11",
+      "start": 300,
+      "narrator": "jeta",
+      "theme": "Management and practical value",
+      "text": "Për mësimdhënësit, platforma i bashkon në një vend inventarin, huazimet, lëvizjet e regjistruara dhe mjetet e menaxhimit. Studentët dhe profesorët kanë ndërfaqe të ndryshme, sipas rolit të tyre. Meqë çdo gjendje del nga ngjarjet e regjistruara të skanimit, historia dhe vendndodhja e pajisjeve mbeten të qëndrueshme. Dizajni modular mundëson edhe regjistrimin e pajisjeve dhe zonave të reja në të ardhmen."
+    },
+    {
+      "id": "s12",
+      "start": 330,
+      "narrator": "armele",
+      "theme": "The outcome and team",
+      "text": "Lab STEAM 302 tregon si Interneti i Gjërave mund t'i lidhë burimet fizike me përvoja digjitale kuptimplota. Së bashku, kombinuam inxhinierinë e harduerit, zhvillimin e softuerit dhe mësimin interaktiv për të zgjidhur një sfidë reale të laboratorit. Nga pajisjet fizike te dija digjitale, ky është Arduino Sensor Lab."
+    }
+  ],
+  "language": "sq"
+}

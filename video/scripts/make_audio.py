@@ -226,11 +226,13 @@ for s in SCANS:
     blip(s + 1.5, f=1700, gain=0.06)
 
 # ---------------------------------------------------------------- narration
-cfg = json.load(open(os.path.join(ROOT, 'script', 'narration.json'), encoding='utf-8'))
+LANG = os.environ.get('VOICE_LANG', 'en')  # 'sq' = Albanian narration
+SFX = '' if LANG == 'en' else f'-{LANG}'
+cfg = json.load(open(os.path.join(ROOT, 'script', 'narration.json' if LANG == 'en' else f'narration.{LANG}.json'), encoding='utf-8'))
 voice = np.zeros((N, 2))
 speech_mask = np.zeros(N)
 for seg in cfg['segments']:
-    mp3 = os.path.join(ROOT, 'public', 'voice', f"{seg['id']}.mp3")
+    mp3 = os.path.join(ROOT, 'public', 'voice' if LANG == 'en' else f'voice-{LANG}', f"{seg['id']}.mp3")
     if not os.path.exists(mp3):
         continue
     raw = subprocess.check_output([
@@ -266,8 +268,8 @@ mix = music * 2.1 + sfx * 0.8 + voice * 0.95
 peak = np.max(np.abs(mix))
 if peak > 0.98:
     mix *= 0.98 / peak
-write('music.wav', music)
-write('sfx.wav', sfx)
-write('voice.wav', voice)
-write('mix.wav', mix)
+write(f'music{SFX}.wav', music)
+write(f'sfx{SFX}.wav', sfx)
+write(f'voice{SFX}.wav', voice)
+write(f'mix{SFX}.wav', mix)
 print('mix written; peak', round(float(peak), 3), '| voices:', int(speech_mask.sum() / SR), 's of speech')

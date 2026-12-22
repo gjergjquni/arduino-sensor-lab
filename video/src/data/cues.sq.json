@@ -1,0 +1,476 @@
+[
+ {
+  "start": 1.0,
+  "end": 5.086,
+  "text": "Po sikur një laborator universitar të\nishte më shumë se një dhomë plot pajisje?",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 5.223,
+  "end": 9.656,
+  "text": "Po sikur burimet e tij të lidheshin me një\nsistem digjital që i ndihmon studentët të",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 9.696,
+  "end": 12.601,
+  "text": "mësojnë dhe mësimdhënësit\nt'i menaxhojnë pajisjet?",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 12.916,
+  "end": 18.337,
+  "text": "Të dish çka ka, ku ndodhet dhe kush e\npërdor, nuk duhet të varet nga kujtesa ose",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 18.377,
+  "end": 19.543,
+  "text": "listat në letër.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 19.715,
+  "end": 24.005000000000003,
+  "text": "Në Universitetin e Prishtinës, ekipi ynë\ne trajtoi këtë sfidë përmes Internetit të",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 24.045,
+  "end": 29.419,
+  "text": "Gjërave, duke e kthyer Lab STEAM\n302 në një mjedis mësimor të lidhur.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 31.0,
+  "end": 36.2,
+  "text": "Ne e dizajnuam Arduino Sensor Lab si një\nplatformë që lidh dy aspekte thelbësore të",
+  "narrator": "jeta"
+ },
+ {
+  "start": 36.24,
+  "end": 40.22,
+  "text": "laboratorit: mësimin dhe\nmenaxhimin e burimeve.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 40.26,
+  "end": 44.69,
+  "text": "Studentët mund ta eksplorojnë Arduinon,\nt'i kuptojnë sensorët dhe të ushtrojnë me",
+  "narrator": "jeta"
+ },
+ {
+  "start": 44.73,
+  "end": 49.32,
+  "text": "aktivitete interaktive, ndërsa mësimdhënësit\nmenaxhojnë pajisjet dhe ndjekin",
+  "narrator": "jeta"
+ },
+ {
+  "start": 49.36,
+  "end": 51.4,
+  "text": "lëvizjet e regjistruara.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 51.44,
+  "end": 56.28,
+  "text": "Në vend të mjeteve të ndara, ndërtuam një\nsistem të integruar që i lidh aktivitetet",
+  "narrator": "jeta"
+ },
+ {
+  "start": 56.32,
+  "end": 59.15,
+  "text": "mësimore me burimet fizike të laboratorit.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 61.0,
+  "end": 65.749,
+  "text": "Platforma jonë mësimore i njofton studentët\nme tridhjetë e shtatë modulet e Arduino",
+  "narrator": "armele"
+ },
+ {
+  "start": 65.789,
+  "end": 66.907,
+  "text": "Sensor Kit.",
+  "narrator": "armele"
+ },
+ {
+  "start": 66.947,
+  "end": 72.133,
+  "text": "Faqja e secilit modul shpjegon qëllimin,\nsi funksionon, lidhjet dhe zbatimet",
+  "narrator": "armele"
+ },
+ {
+  "start": 72.173,
+  "end": 73.03999999999999,
+  "text": "praktike.",
+  "narrator": "armele"
+ },
+ {
+  "start": 73.08,
+  "end": 78.747,
+  "text": "Kuizet interaktive, kartelat mësimore dhe\nidetë për projekte e mbështesin mësimin,",
+  "narrator": "armele"
+ },
+ {
+  "start": 78.787,
+  "end": 82.747,
+  "text": "ndërsa shembujt e kodit i ndihmojnë\nstudentët ta lidhin teorinë me inxhinierinë",
+  "narrator": "armele"
+ },
+ {
+  "start": 82.787,
+  "end": 83.64399999999999,
+  "text": "reale.",
+  "narrator": "armele"
+ },
+ {
+  "start": 83.684,
+  "end": 86.99,
+  "text": "Platforma nxit eksplorimin,\njo mësimin përmendsh.",
+  "narrator": "armele"
+ },
+ {
+  "start": 91.0,
+  "end": 95.72,
+  "text": "Për ta bërë elektronikën më të afrueshme,\nzhvilluam edhe një simulator interaktiv",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 95.76,
+  "end": 96.36999999999999,
+  "text": "3D.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 96.41,
+  "end": 101.64,
+  "text": "Studentët mund të eksplorojnë qarqe, të\nkuptojnë komponentët, të ndjekin udhëzimet e",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 101.68,
+  "end": 106.67999999999999,
+  "text": "lidhjes dhe të shohin si ndikon kodi\ni Arduinos në harduerin virtual.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 106.72,
+  "end": 111.64,
+  "text": "Kështu lidhen softueri dhe elektronika\npara eksperimenteve fizike.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 111.68,
+  "end": 116.91999999999999,
+  "text": "Të njëjtat parime inxhinierike i zbatuam\nedhe ne, kur zhvilluam sistemin RFID që i",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 116.96,
+  "end": 119.55,
+  "text": "lidh pajisjet e laboratorit\nme platformën tonë.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 121.0,
+  "end": 126.991,
+  "text": "Në nivelin e harduerit, përdorim\nmikrokontrollerin Arduino Uno dhe lexuesin RFID",
+  "narrator": "jeta"
+ },
+ {
+  "start": 127.06,
+  "end": 129.036,
+  "text": "RC522.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 129.086,
+  "end": 134.273,
+  "text": "Lexuesi komunikon me Arduinon përmes\nndërfaqes SPI, me pina të veçantë për të",
+  "narrator": "jeta"
+ },
+ {
+  "start": 134.313,
+  "end": 139.287,
+  "text": "dhënat, orën dhe zgjedhjen e çipit, si\ndhe me ushqim prej tre pikë tre voltësh,",
+  "narrator": "jeta"
+ },
+ {
+  "start": 139.327,
+  "end": 140.791,
+  "text": "kurrë pesë volt.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 140.958,
+  "end": 146.935,
+  "text": "Dy tagje RFID i identifikojnë pajisjet\ntona të demonstrimit, dhe një kabllo USB e",
+  "narrator": "jeta"
+ },
+ {
+  "start": 146.975,
+  "end": 149.407,
+  "text": "lidh mikrokontrollerin me kompjuterin.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 151.0,
+  "end": 158.6,
+  "text": "Kur një tag RFID afrohet te lexuesi,\nidentifikuesi i tij unik kapet nga RC522 dhe",
+  "narrator": "armele"
+ },
+ {
+  "start": 158.64,
+  "end": 161.227,
+  "text": "përpunohet nga firmware-i ynë në Arduino.",
+  "narrator": "armele"
+ },
+ {
+  "start": 161.267,
+  "end": 166.12,
+  "text": "Identifikuesi dërgohet përmes USB serial,\nme nëntëmijë e gjashtëqind baud, te",
+  "narrator": "armele"
+ },
+ {
+  "start": 166.16,
+  "end": 167.24,
+  "text": "kompjuteri.",
+  "narrator": "armele"
+ },
+ {
+  "start": 167.28,
+  "end": 172.48000000000002,
+  "text": "Përmes lidhjes Web Serial të shfletuesit,\nLabTrack e njeh pajisjen e regjistruar dhe",
+  "narrator": "armele"
+ },
+ {
+  "start": 172.52,
+  "end": 177.40900000000002,
+  "text": "e interpreton skanimin sipas modit aktual,\nduke e përditësuar gjendjen e pajisjes në",
+  "narrator": "armele"
+ },
+ {
+  "start": 177.449,
+  "end": 179.071,
+  "text": "sistemin tonë digjital.",
+  "narrator": "armele"
+ },
+ {
+  "start": 181.0,
+  "end": 184.19,
+  "text": "Këtu bashkohen sistemi\nfizik dhe ai digjital.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 184.48,
+  "end": 188.59,
+  "text": "Një tag RFID është regjistruar\npër një Sensor Kit.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 188.64,
+  "end": 194.06,
+  "text": "Kur tagu skanohet për ta huazuar pajisjen,\nLabTrack e njeh atë dhe e regjistron",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 194.1,
+  "end": 194.91,
+  "text": "daljen.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 194.96,
+  "end": 201.04000000000002,
+  "text": "Numëruesi i daljeve rritet, statusi i pajisjes\nndryshon në jashtë, dhe lëvizja bëhet",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 201.08,
+  "end": 203.71,
+  "text": "pjesë e historisë së\nregjistruar të sistemit.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 211.0,
+  "end": 215.08,
+  "text": "I njëjti proces vlen edhe për\nburime të tjera të regjistruara.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 215.12,
+  "end": 219.4,
+  "text": "Këtu, një tag i dytë RFID\nështë i lidhur me një iPad.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 219.44,
+  "end": 224.4,
+  "text": "Kur skanohet, sistemi e identifikon\ntabletin veçmas nga Sensor Kit-i dhe e",
+  "narrator": "jeta"
+ },
+ {
+  "start": 224.44,
+  "end": 227.64000000000001,
+  "text": "përditëson numëruesin e vet të lëvizjeve.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 227.68,
+  "end": 232.46,
+  "text": "Kjo tregon si një stacion i vetëm RFID\nmund të menaxhojë kategori të ndryshme",
+  "narrator": "jeta"
+ },
+ {
+  "start": 232.5,
+  "end": 236.99,
+  "text": "pajisjesh pa i ngatërruar\nidentitetet ose historitë e tyre.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 241.0,
+  "end": 246.08,
+  "text": "Përtej numëruesve, krijuam një paraqitje\ndigjitale interaktive të laboratorit.",
+  "narrator": "armele"
+ },
+ {
+  "start": 246.12,
+  "end": 251.65300000000002,
+  "text": "Kabineti tredimensional pasqyron zonat e\nruajtjes, dy dyer me nga tri rafte, dhe u",
+  "narrator": "armele"
+ },
+ {
+  "start": 251.693,
+  "end": 256.263,
+  "text": "lejon përdoruesve të eksplorojnë raftet,\ntë kërkojnë pajisje dhe ta kuptojnë",
+  "narrator": "armele"
+ },
+ {
+  "start": 256.303,
+  "end": 258.544,
+  "text": "disponueshmërinë e tyre të regjistruar.",
+  "narrator": "armele"
+ },
+ {
+  "start": 258.584,
+  "end": 263.33299999999997,
+  "text": "Harta përdor të njëjtat ngjarje skanimi si\nnumëruesi, duke i lidhur lëvizjet fizike",
+  "narrator": "armele"
+ },
+ {
+  "start": 263.373,
+  "end": 266.75,
+  "text": "të pajisjeve me një pamje\nvizuale të laboratorit.",
+  "narrator": "armele"
+ },
+ {
+  "start": 271.0,
+  "end": 276.28,
+  "text": "Kur pajisja kthehet, tagu\ni saj RFID skanohet sërish.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 276.32,
+  "end": 281.47999999999996,
+  "text": "Në Quick mode, LabTrack e kupton që\npajisja është aktualisht e huazuar dhe e",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 281.52,
+  "end": 283.38,
+  "text": "regjistron kthimin.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 283.42,
+  "end": 288.91,
+  "text": "Numëruesi i hyrjeve rritet, dhe pajisja\nregjistrohet përsëri në zonën e saj.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 289.28,
+  "end": 294.587,
+  "text": "Së bashku, këto veprime e plotësojnë një\ncikël të menaxhimit të pajisjeve, nga",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 294.627,
+  "end": 298.91,
+  "text": "huazimi te kthimi, përmes një\nsistemi të vetëm të lidhur.",
+  "narrator": "gjergj"
+ },
+ {
+  "start": 301.0,
+  "end": 306.59999999999997,
+  "text": "Për mësimdhënësit, platforma i bashkon në\nnjë vend inventarin, huazimet, lëvizjet e",
+  "narrator": "jeta"
+ },
+ {
+  "start": 306.64,
+  "end": 309.16999999999996,
+  "text": "regjistruara dhe mjetet e menaxhimit.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 309.21,
+  "end": 314.11,
+  "text": "Studentët dhe profesorët kanë ndërfaqe\ntë ndryshme, sipas rolit të tyre.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 314.2,
+  "end": 319.008,
+  "text": "Meqë çdo gjendje del nga ngjarjet e\nregjistruara të skanimit, historia dhe",
+  "narrator": "jeta"
+ },
+ {
+  "start": 319.048,
+  "end": 322.19,
+  "text": "vendndodhja e pajisjeve\nmbeten të qëndrueshme.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 322.48,
+  "end": 327.65299999999996,
+  "text": "Dizajni modular mundëson edhe regjistrimin\ne pajisjeve dhe zonave të reja në të",
+  "narrator": "jeta"
+ },
+ {
+  "start": 327.693,
+  "end": 328.51,
+  "text": "ardhmen.",
+  "narrator": "jeta"
+ },
+ {
+  "start": 331.0,
+  "end": 337.58,
+  "text": "Lab STEAM 302 tregon si Interneti i Gjërave\nmund t'i lidhë burimet fizike me përvoja",
+  "narrator": "armele"
+ },
+ {
+  "start": 337.62,
+  "end": 339.52,
+  "text": "digjitale kuptimplota.",
+  "narrator": "armele"
+ },
+ {
+  "start": 339.56,
+  "end": 344.947,
+  "text": "Së bashku, kombinuam inxhinierinë e\nharduerit, zhvillimin e softuerit dhe mësimin",
+  "narrator": "armele"
+ },
+ {
+  "start": 344.987,
+  "end": 348.59999999999997,
+  "text": "interaktiv për të zgjidhur një\nsfidë reale të laboratorit.",
+  "narrator": "armele"
+ },
+ {
+  "start": 348.64,
+  "end": 353.39,
+  "text": "Nga pajisjet fizike te dija digjitale,\nky është Arduino Sensor Lab.",
+  "narrator": "armele"
+ }
+]
