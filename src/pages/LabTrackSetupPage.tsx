@@ -172,7 +172,7 @@ export function LabTrackSetupPage() {
           lang={lang}
           status={readerStatus}
           diag={readerDiag}
-          onConnect={connectReader}
+          onConnect={() => connectReader()}
           onDisconnect={disconnectReader}
           onCommand={sendReaderCommand}
         />

@@ -39,6 +39,22 @@ const EMPTY_DIAG: ReaderDiagnostics = { firmware: null, chip: 'unknown', chipVer
 const BAUD_RATE = 9600
 const REPEAT_WINDOW_MS = 1500
 
+/**
+ * The tag id in a line from the Arduino, or null. Accepts our sketch
+ * ("UID:ECF2AE89") and common example sketches ("UID: EC F2 AE 89",
+ * "Card UID: EC F2 AE 89", bytes printed without a leading zero such as "4 A1").
+ */
+export function parseUidLine(line: string): string | null {
+  const m = /UID\s*:?\s*((?:[0-9A-Fa-f]{1,2}[\s:-]+){3,9}[0-9A-Fa-f]{1,2}|[0-9A-Fa-f]{8,20})\s*$/i.exec(line.trim())
+  if (!m) return null
+  const raw = m[1].trim()
+  const parts = raw.split(/[\s:-]+/)
+  const hex = parts.length > 1 ? parts.map((p) => p.padStart(2, '0')).join('') : raw
+  return hex.toUpperCase()
+}
+
+export const BAUD_RATES = [9600, 115200, 57600] as const
+
 function getSerial(): SerialLike | undefined {
   return (navigator as Navigator & { serial?: SerialLike }).serial
 }
@@ -82,12 +98,10 @@ export function useRfidReader(onUid: (uid: string) => void) {
       pushLog('in', line)
     } else if (chip) pushLog('in', line, { chip: chip[1] === 'OK' ? 'ok' : 'missing', chipVersion: chip[2] || null })
     else pushLog('in', line)
-    // "UID:ECF2AE89" from our sketch, or "UID: EC F2 AE 89" from common example sketches.
-    const match = /^UID\s*:\s*((?:[0-9A-Fa-f]{2}[\s:-]?){4,10})$/.exec(line)
-    if (!match) return
+    const uid = parseUidLine(line)
+    if (!uid) return
     // Firmware v1 never reports the chip: a UID proves it works.
     setDiag((d) => (d.chip === 'ok' ? d : { ...d, chip: 'ok' }))
-    const uid = match[1].replace(/[\s:-]/g, '').toUpperCase()
     const now = Date.now()
     const same = lastRef.current.uid === uid && now - lastRef.current.at < REPEAT_WINDOW_MS
     // A card held on the reader keeps repeating: it counts once until it is taken away.
@@ -115,14 +129,14 @@ export function useRfidReader(onUid: (uid: string) => void) {
     }
   }, [])
 
-  const connect = useCallback(async () => {
+  const connect = useCallback(async (baudRate: number = BAUD_RATE) => {
     const serial = getSerial()
     if (!serial || portRef.current) return
     setStatus('connecting')
     let port: SerialPortLike
     try {
       port = await serial.requestPort()
-      await port.open({ baudRate: BAUD_RATE })
+      await port.open({ baudRate })
     } catch (err) {
       const cancelled = err instanceof DOMException && err.name === 'NotFoundError'
       setStatus(cancelled ? 'disconnected' : 'error')
@@ -152,12 +166,10 @@ export function useRfidReader(onUid: (uid: string) => void) {
         const { value, done } = await reader.read()
         if (done) break
         buffer += decoder.decode(value, { stream: true })
-        let nl = buffer.indexOf('\n')
-        while (nl >= 0) {
-          handleLine(buffer.slice(0, nl))
-          buffer = buffer.slice(nl + 1)
-          nl = buffer.indexOf('\n')
-        }
+        // Lines may end in \n, \r\n or a bare \r.
+        const lines = buffer.split(/\r\n|\n|\r/)
+        buffer = lines.pop() ?? ''
+        for (const l of lines) handleLine(l)
       }
     } catch {
       failed = true

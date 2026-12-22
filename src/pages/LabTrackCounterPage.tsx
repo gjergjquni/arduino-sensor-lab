@@ -3,6 +3,7 @@ import { useLabTrack } from '../hooks/useLabTrack'
 import { equipment, isPlaceholderTag } from '../data/labtrack/equipment'
 import { formatDateTime, pick } from '../data/labtrack/i18n'
 import { openLoanFor } from '../lib/labtrack'
+import { BAUD_RATES, parseUidLine } from '../hooks/useRfidReader'
 import type { CheckoutScanEvent, Equipment, ReturnScanEvent } from '../types/labtrack'
 
 /** Always on the board, even before they have a real tag. */
@@ -12,6 +13,7 @@ const iconFor = (id: string) => (id.startsWith('eq-ipad') ? '📱' : id.startsWi
 
 /** Counting starts from this time; "Start over" moves it to now. */
 const SINCE_KEY = 'asl-counter-since-v1'
+const BAUD_KEY = 'asl-counter-baud-v1'
 
 function readSince(): number {
   const v = Number(localStorage.getItem(SINCE_KEY))
@@ -47,9 +49,13 @@ export function LabTrackCounterPage() {
     readerStatus,
     connectReader,
     disconnectReader,
+    readerDiag,
   } = useLabTrack()
   const L = (sq: string, en: string) => (lang === 'en' ? en : sq)
   const [since, setSince] = useState(readSince)
+  const [baud, setBaud] = useState<number>(() => Number(localStorage.getItem(BAUD_KEY)) || 9600)
+  const [typed, setTyped] = useState('')
+  const incoming = readerDiag.log.filter((l) => l.dir === 'in').slice(-12)
 
   // One scan out, the next scan back in.
   useEffect(() => {
@@ -98,7 +104,7 @@ export function LabTrackCounterPage() {
     [events, since],
   )
 
-  const lastMsg = messages[messages.length - 1]
+  const lastMsg = messages[0] // newest first
   const recentlyScanned = (uid: string | undefined) =>
     !!uid && !!lastScan && lastScan.uid === uid.toUpperCase() && Date.now() - lastScan.at < 2500
 
@@ -137,14 +143,32 @@ export function LabTrackCounterPage() {
             </button>
           ) : (
             readerStatus !== 'unsupported' && (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={connectReader}
-                disabled={readerStatus === 'connecting'}
-              >
-                {L('Lidh lexuesin', 'Connect reader')}
-              </button>
+              <>
+                <select
+                  className="lt-select-sm"
+                  value={baud}
+                  aria-label={L('Shpejtësia (baud)', 'Speed (baud)')}
+                  title={L('Duhet të jetë si Serial.begin(...) në sketch', 'Must match Serial.begin(...) in the sketch')}
+                  onChange={(e) => {
+                    setBaud(Number(e.target.value))
+                    localStorage.setItem(BAUD_KEY, e.target.value)
+                  }}
+                >
+                  {BAUD_RATES.map((b) => (
+                    <option key={b} value={b}>
+                      {b} baud
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => connectReader(baud)}
+                  disabled={readerStatus === 'connecting'}
+                >
+                  {L('Lidh lexuesin', 'Connect reader')}
+                </button>
+              </>
             )
           )}
         </div>
@@ -218,6 +242,67 @@ export function LabTrackCounterPage() {
           )
         })}
       </div>
+
+      <section className="panel counter-serial">
+        <h2>{L('Çka po dërgon Arduino', 'What the Arduino is sending')}</h2>
+        {readerStatus !== 'connected' ? (
+          <p className="muted">
+            {L(
+              'Lidh lexuesin për të parë rreshtat. Mbyll Serial Monitor në Arduino IDE para se ta lidhësh.',
+              'Connect the reader to see its lines. Close the Serial Monitor in the Arduino IDE first.',
+            )}
+          </p>
+        ) : incoming.length === 0 ? (
+          <p className="muted">
+            {L(
+              'Asgjë ende. Afro kartën te lexuesi. Nëse prapë s’vjen asgjë, kontrollo kabllon USB dhe portin e zgjedhur.',
+              'Nothing yet. Hold a card on the reader. If still nothing, check the USB cable and the chosen port.',
+            )}
+          </p>
+        ) : (
+          <>
+            <ol className="counter-serial-lines">
+              {incoming.map((l) => {
+                const uid = parseUidLine(l.text)
+                return (
+                  <li key={l.id} className={uid ? 'is-uid' : undefined}>
+                    <code>{l.text}</code>
+                    {uid && <span> → {tags.get(uid) ? pick(lang, tags.get(uid)!.name) : `UID ${uid}`}</span>}
+                  </li>
+                )
+              })}
+            </ol>
+            {/[^\x09\x0A\x0D\x20-\x7E]/.test(incoming.map((l) => l.text).join('')) && (
+              <p className="counter-msg bad">
+                {L(
+                  'Shkronja të çuditshme: shpejtësia nuk përputhet. Shkëput, zgjidh baud-in si te Serial.begin(...) në sketch dhe lidhe përsëri.',
+                  'Garbled text: the speed does not match. Disconnect, pick the baud from Serial.begin(...) in the sketch, and connect again.',
+                )}
+              </p>
+            )}
+          </>
+        )}
+        <form
+          className="counter-type"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const uid = parseUidLine(`UID:${typed}`) ?? typed.trim().toUpperCase()
+            if (uid) handleScan(uid, 'manual')
+            setTyped('')
+          }}
+        >
+          <input
+            className="search-input"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder={L('Pa lexues? Shkruaj UID, p.sh. EC F2 AE 89', 'No reader? Type a UID, e.g. EC F2 AE 89')}
+            aria-label="UID"
+          />
+          <button type="submit" className="btn btn-secondary btn-sm">
+            {L('Skano', 'Scan')}
+          </button>
+        </form>
+      </section>
 
       <section className="panel counter-log">
         <div className="counter-log-head">

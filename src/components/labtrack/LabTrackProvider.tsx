@@ -92,7 +92,8 @@ export interface LabTrackContextValue {
   resetDemo: () => void
 
   readerStatus: ReaderStatus
-  connectReader: () => void
+  /** Opens the USB port; 9600 baud unless the sketch uses another speed. */
+  connectReader: (baudRate?: number) => void
   disconnectReader: () => void
   /** Sends ALERT / OK to the Arduino buzzer when the reader is connected. */
   signalReader: (kind: 'ALERT' | 'OK') => void
@@ -539,7 +540,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     canResetDemo: (backend.mode === 'demo' || backend.mode === 'live') && isStaff(role),
     resetDemo,
     readerStatus: reader.status,
-    connectReader: () => void reader.connect(),
+    connectReader: (baudRate?: number) => void reader.connect(baudRate),
     disconnectReader: () => void reader.disconnect(),
     signalReader,
     sendReaderCommand: (command: ReaderCommand) => void reader.sendCommand(command),

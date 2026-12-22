@@ -3464,3 +3464,41 @@ p {
   object-fit: contain;
   flex-shrink: 0;
 }
+
+/* ---------- Counter: raw serial lines ---------- */
+.counter-serial-lines {
+  list-style: none;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  max-height: 260px;
+  overflow: auto;
+  background: #0f1d24;
+  color: #d6e4ea;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+.counter-serial-lines li {
+  padding: 0.1rem 0;
+}
+
+.counter-serial-lines code {
+  background: none;
+  color: inherit;
+}
+
+.counter-serial-lines li.is-uid {
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+.counter-type {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.counter-type input {
+  flex: 1;
+  min-width: 0;
+}

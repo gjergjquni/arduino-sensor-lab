@@ -80,7 +80,7 @@ export function ScanPanel({ auditMode = false }: { auditMode?: boolean }) {
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={connectReader}
+              onClick={() => connectReader()}
               disabled={readerStatus === 'connecting'}
             >
               {t('reader_connect')}
