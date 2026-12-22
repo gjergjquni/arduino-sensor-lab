@@ -192,6 +192,35 @@ export function eventsForItem(events: LabEvent[], equipmentId: string): LabEvent
     .reverse()
 }
 
+/**
+ * What a student may write without the professor: requests, and taking or
+ * returning an item in their own name by scanning its tag. The servers
+ * (PHP, Supabase) apply the same rule.
+ */
+export function studentMayAppend(meId: string, batch: LabEvent[], history: LabEvent[]): boolean {
+  const myLoans = new Set(
+    [...history, ...batch]
+      .filter((e) => e.type === 'loan_created' && e.studentId === meId)
+      .map((e) => (e as { loanId: string }).loanId),
+  )
+  return batch.every((ev) => {
+    if (ev.by !== meId) return false
+    switch (ev.type) {
+      case 'loan_requested':
+      case 'loan_created':
+        return ev.studentId === meId
+      case 'checkout_scan':
+      case 'return_scan':
+        return myLoans.has(ev.loanId)
+      case 'zone_scan':
+        // Only the shelf placement that goes with their own return.
+        return batch.some((r) => r.type === 'return_scan' && r.equipmentId === ev.equipmentId)
+      default:
+        return false
+    }
+  })
+}
+
 export function dueDateIn(days: number, from = Date.now()): string {
   const due = new Date(from + Math.max(1, days) * DAY)
   due.setHours(17, 0, 0, 0)

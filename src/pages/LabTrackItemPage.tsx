@@ -15,6 +15,7 @@ const sourceKey: Record<ScanSource, TKey> = {
   camera: 'src_camera',
   simulated: 'src_simulated',
   manual: 'src_manual',
+  nfc: 'src_nfc',
 }
 
 export function LabTrackItemPage() {

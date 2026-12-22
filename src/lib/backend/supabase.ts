@@ -201,8 +201,12 @@ export function createSupabaseBackend(): Backend {
         student_id: 'studentId' in ev ? ev.studentId : null,
         data: ev,
       }))
-      const { error } = await client.from('events').insert(rows)
-      if (error) throw error
+      // One at a time, in order: a student's scan is checked against the loan
+      // row just before it, which a single multi-row insert cannot see.
+      for (const row of rows) {
+        const { error } = await client.from('events').insert(row)
+        if (error) throw error
+      }
     },
 
     subscribeEvents(onEvent) {

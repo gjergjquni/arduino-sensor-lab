@@ -103,6 +103,9 @@ export interface LabTrackContextValue {
   readerDiag: ReaderDiagnostics
 }
 
+/** How long a student keeps an item they took themselves. */
+const STUDENT_DAYS = 7
+
 export const LabTrackContext = createContext<LabTrackContextValue | null>(null)
 
 export function LabTrackProvider({ me, children }: { me: Profile; children: ReactNode }) {
@@ -201,13 +204,64 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
   const handleScan = useCallback(
     (code: string, source: ScanSource) => {
       if (!code.trim()) return
-      if (!isStaff(role)) {
-        say(false, t('professor_only'))
-        return
-      }
       const at = new Date().toISOString()
       setLastScan({ uid: code.trim().toUpperCase(), at: Date.now(), source })
       const resolved = resolveCode(code, tags, zoneTags)
+
+      // Students: one scan takes the item in their own name, the next scan returns it.
+      if (!isStaff(role)) {
+        if (resolved.kind !== 'item') {
+          if (resolved.kind === 'unknown') setLastUnknownUid(resolved.uid)
+          say(false, resolved.kind === 'unknown' ? t('msg_unknown_tag', { uid: resolved.uid }) : t('professor_only'))
+          return
+        }
+        const item = resolved.item
+        const name = pick(lang, item.name)
+        const loan = openLoanFor(loans, item.id)
+        if (loan && loan.studentId !== me.id) {
+          say(false, t('msg_self_other', { item: name }))
+          return
+        }
+        if (loan?.status === 'active') {
+          const home = getZone(item.homeZoneId) ?? getZone(DESK_ZONE_ID)
+          void append([
+            { id: newId('ev'), type: 'return_scan', at, by: me.id, loanId: loan.id, equipmentId: item.id, zoneId: DESK_ZONE_ID, source },
+            {
+              id: newId('ev'),
+              type: 'zone_scan',
+              at: new Date(Date.parse(at) + 1).toISOString(),
+              by: me.id,
+              equipmentId: item.id,
+              zoneId: home?.id ?? DESK_ZONE_ID,
+              source,
+            },
+          ])
+          signalReaderRef.current('OK')
+          say(true, t('msg_self_returned', { item: name, zone: home?.code ?? '—' }))
+          return
+        }
+        let loanId = loan?.status === 'awaiting_scan' ? loan.id : ''
+        const due = loan?.status === 'awaiting_scan' ? loan.dueDate : dueDateIn(STUDENT_DAYS)
+        const batch: LabEvent[] = []
+        if (!loanId) {
+          loanId = newId('loan')
+          batch.push({ id: newId('ev'), type: 'loan_created', at, by: me.id, loanId, equipmentId: item.id, studentId: me.id, dueDate: due })
+        }
+        batch.push({
+          id: newId('ev'),
+          type: 'checkout_scan',
+          at: new Date(Date.parse(at) + 1).toISOString(),
+          by: me.id,
+          loanId,
+          equipmentId: item.id,
+          zoneId: DESK_ZONE_ID,
+          source,
+        })
+        void append(batch)
+        signalReaderRef.current('OK')
+        say(true, t('msg_self_taken', { item: name, due: formatDate(lang, due) }))
+        return
+      }
 
       if (resolved.kind === 'zone') {
         if (mode === 'zone' || mode === 'audit') {

@@ -58,9 +58,14 @@ export function StudentHomePage() {
                 {t('student_home_lead')}
               </p>
             </div>
-            <Link className="btn btn-secondary btn-sm" to="/labtrack">
-              {t('open_map')}
-            </Link>
+            <div className="lt-head-actions">
+              <Link className="btn btn-primary btn-sm" to="/labtrack/take">
+                📲 {t('nav_take')}
+              </Link>
+              <Link className="btn btn-secondary btn-sm" to="/labtrack">
+                {t('open_map')}
+              </Link>
+            </div>
           </div>
 
           {myOverdue.length > 0 && (

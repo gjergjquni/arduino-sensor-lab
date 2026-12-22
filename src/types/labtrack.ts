@@ -53,7 +53,8 @@ export interface Profile {
   role: Role
 }
 
-export type ScanSource = 'reader' | 'camera' | 'simulated' | 'manual'
+/** nfc: a student's own phone (Web NFC, Chrome on Android). */
+export type ScanSource = 'reader' | 'camera' | 'simulated' | 'manual' | 'nfc'
 
 interface EventBase {
   id: string

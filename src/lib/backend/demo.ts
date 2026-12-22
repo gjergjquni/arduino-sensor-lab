@@ -3,7 +3,7 @@ import { demoAccounts, type DemoAccount } from '../../data/labtrack/people'
 import { buildSeedEvents } from '../../data/labtrack/seed'
 import { ALLOWED_EMAIL_DOMAIN, DEMO_PROFESSOR_CODE } from './config'
 import { AuthError, type AppSettings, type Backend, type NewUserInput } from './types'
-import { newId } from '../labtrack'
+import { newId, studentMayAppend } from '../labtrack'
 
 const USERS_KEY = 'asl-demo-users-v1'
 const SESSION_KEY = 'asl-demo-session-v1'
@@ -243,10 +243,10 @@ export function createDemoBackend(): Backend {
     async appendEvents(newEvents) {
       const me = currentUser()
       if (!me) throw new Error('Not signed in')
-      const allowed =
-        isStaff(me.role) || newEvents.every((ev) => ev.type === 'loan_requested' && ev.studentId === me.id)
+      const history = events()
+      const allowed = isStaff(me.role) || studentMayAppend(me.id, newEvents, history)
       if (!allowed) throw new Error('Not allowed')
-      write(EVENTS_KEY, [...events(), ...newEvents])
+      write(EVENTS_KEY, [...history, ...newEvents])
     },
 
     subscribeEvents(_onEvent, onReload) {

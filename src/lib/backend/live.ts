@@ -2,6 +2,7 @@ import { isStaff, type LabEvent } from '../../types/labtrack'
 import { initialPlacementEvents } from '../../data/labtrack/seed'
 import { fetchHistory, onPacket, publishEvents, publishReset, type LivePacket } from '../liveRelay'
 import { createDemoBackend } from './demo'
+import { studentMayAppend } from '../labtrack'
 import type { Backend } from './types'
 
 const CACHE_KEY = 'asl-live-events-v1'
@@ -84,8 +85,7 @@ export function createLiveBackend(): Backend {
     async appendEvents(events) {
       const me = await local.getCurrentProfile()
       if (!me) throw new Error('Not signed in')
-      const allowed =
-        isStaff(me.role) || events.every((ev) => ev.type === 'loan_requested' && ev.studentId === me.id)
+      const allowed = isStaff(me.role) || studentMayAppend(me.id, events, [...base, ...remote])
       if (!allowed) throw new Error('Not allowed')
       apply({ v: 1, kind: 'events', events })
       write(CACHE_KEY, remote)

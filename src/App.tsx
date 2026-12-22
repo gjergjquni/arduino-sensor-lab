@@ -17,6 +17,7 @@ import { LabTrackAuditPage } from './pages/LabTrackAuditPage'
 import { LabTrackReportsPage } from './pages/LabTrackReportsPage'
 import { LabTrackLabelsPage } from './pages/LabTrackLabelsPage'
 import { LabTrackCounterPage } from './pages/LabTrackCounterPage'
+import { StudentTakePage } from './pages/StudentTakePage'
 import { LabTrackSetupPage } from './pages/LabTrackSetupPage'
 import { I18nProvider } from './components/I18nProvider'
 import { AuthProvider } from './components/auth/AuthProvider'
@@ -56,6 +57,7 @@ export default function App() {
                   <Route index element={<LabTrackMapPage />} />
                   <Route path="map-2d" element={<LabTrackMapPage view="2d" />} />
                   <Route path="item/:id" element={<LabTrackItemPage />} />
+                  <Route path="take" element={<StudentTakePage />} />
                   <Route
                     path="admin"
                     element={

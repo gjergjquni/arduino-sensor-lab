@@ -156,6 +156,36 @@ create policy "events: student requests" on public.events
     and data ->> 'studentId' = auth.uid()::text
   );
 
+-- Students take or return an item themselves by scanning its tag.
+drop policy if exists "events: student self-service" on public.events;
+create policy "events: student self-service" on public.events
+  for insert to authenticated
+  with check (
+    created_by = auth.uid()
+    and data ->> 'by' = auth.uid()::text
+    and (
+      (type = 'loan_created' and student_id = auth.uid() and data ->> 'studentId' = auth.uid()::text)
+      or (
+        type in ('checkout_scan', 'return_scan')
+        and exists (
+          select 1 from public.events l
+          where l.type = 'loan_created'
+            and l.student_id = auth.uid()
+            and l.data ->> 'loanId' = events.data ->> 'loanId'
+        )
+      )
+      or (
+        type = 'zone_scan'
+        and exists (
+          select 1 from public.events r
+          where r.type = 'return_scan'
+            and r.created_by = auth.uid()
+            and r.data ->> 'equipmentId' = events.data ->> 'equipmentId'
+        )
+      )
+    )
+  );
+
 -- Live updates in every open browser.
 do $$
 begin

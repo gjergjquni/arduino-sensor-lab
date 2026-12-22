@@ -199,6 +199,63 @@ function handle_events_list(PDO $pdo): never
     respond(['events' => $events]);
 }
 
+/**
+ * What a student may write without the professor: requests, and taking or
+ * returning an item in their own name by scanning its tag (same rule as
+ * studentMayAppend in src/lib/labtrack.ts).
+ */
+function student_may_append(PDO $pdo, string $meId, array $events): bool
+{
+    $myLoans = [];
+    foreach ($events as $ev) {
+        if (($ev['type'] ?? '') === 'loan_created' && ($ev['studentId'] ?? '') === $meId) {
+            $myLoans[(string) ($ev['loanId'] ?? '')] = true;
+        }
+    }
+    $ownsLoan = static function (string $loanId) use ($pdo, $meId, &$myLoans): bool {
+        if ($loanId === '') {
+            return false;
+        }
+        if (isset($myLoans[$loanId])) {
+            return true;
+        }
+        $stmt = $pdo->prepare(
+            "SELECT 1 FROM events WHERE type = 'loan_created' AND student_id = ? AND JSON_UNQUOTE(JSON_EXTRACT(data_json, '$.loanId')) = ? LIMIT 1"
+        );
+        $stmt->execute([$meId, $loanId]);
+        return $myLoans[$loanId] = (bool) $stmt->fetchColumn();
+    };
+
+    foreach ($events as $ev) {
+        if (($ev['by'] ?? '') !== $meId) {
+            return false;
+        }
+        $type = $ev['type'] ?? '';
+        if ($type === 'loan_requested' || $type === 'loan_created') {
+            if (($ev['studentId'] ?? '') !== $meId) {
+                return false;
+            }
+        } elseif ($type === 'checkout_scan' || $type === 'return_scan') {
+            if (!$ownsLoan((string) ($ev['loanId'] ?? ''))) {
+                return false;
+            }
+        } elseif ($type === 'zone_scan') {
+            $withReturn = false;
+            foreach ($events as $r) {
+                if (($r['type'] ?? '') === 'return_scan' && ($r['equipmentId'] ?? '') === ($ev['equipmentId'] ?? '')) {
+                    $withReturn = true;
+                }
+            }
+            if (!$withReturn) {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+    return true;
+}
+
 function handle_events_append(PDO $pdo): never
 {
     $me = require_user($pdo);
@@ -213,14 +270,9 @@ function handle_events_append(PDO $pdo): never
         if (!is_array($ev) || empty($ev['id']) || empty($ev['type']) || empty($ev['at'])) {
             fail('invalid_events', 422);
         }
-        if (!$isStaff) {
-            $ok = ($ev['type'] ?? '') === 'loan_requested'
-                && ($ev['studentId'] ?? '') === $me['id']
-                && ($ev['by'] ?? '') === $me['id'];
-            if (!$ok) {
-                fail('forbidden', 403);
-            }
-        }
+    }
+    if (!$isStaff && !student_may_append($pdo, $me['id'], $events)) {
+        fail('forbidden', 403);
     }
 
     $insert = $pdo->prepare(

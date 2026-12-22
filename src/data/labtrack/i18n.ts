@@ -148,6 +148,11 @@ const sq = {
   src_reader: 'lexuesi',
   src_simulated: 'simulim',
   src_manual: 'me dorë',
+  src_nfc: 'telefoni (NFC)',
+  nav_take: 'Merr pajisjen',
+  msg_self_taken: 'E more {item}. Ktheje deri më {due}.',
+  msg_self_returned: 'E ktheve {item}. Vendose në raftin {zone}.',
+  msg_self_other: '{item} është te një student tjetër. Pyet profesoreshën.',
   two_facts_note:
     'Vendi dhe huazuesi janë dy fakte të ndara. Pas kthimit, vendi mbetet tavolina derisa pajisja të skanohet në një zonë.',
   loan_awaiting_scan: 'Pret skanimin',
@@ -495,6 +500,11 @@ const en: Record<TKey, string> = {
   src_reader: 'reader',
   src_simulated: 'simulation',
   src_manual: 'manual',
+  src_nfc: 'phone (NFC)',
+  nav_take: 'Take an item',
+  msg_self_taken: 'You took {item}. Bring it back by {due}.',
+  msg_self_returned: 'You returned {item}. Put it on shelf {zone}.',
+  msg_self_other: '{item} is with another student. Ask the professor.',
   two_facts_note:
     'Location and borrower are separate facts. After a return, the location stays at the desk until the item is scanned into a zone.',
   loan_awaiting_scan: 'Awaiting scan',

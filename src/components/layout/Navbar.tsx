@@ -14,6 +14,7 @@ interface NavItem {
 
 const studentLinks: NavItem[] = [
   { to: '/', label: 'nav_home', end: true },
+  { to: '/labtrack/take', label: 'nav_take' },
   { to: '/labtrack', label: 'nav_map', end: true },
   { to: '/sensors', label: 'nav_sensors' },
   { to: '/learn', label: 'nav_learn', end: true },
