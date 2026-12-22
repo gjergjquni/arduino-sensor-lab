@@ -1,375 +1,375 @@
 1
-00:00:01,000 --> 00:00:05,086
+00:00:01,081 --> 00:00:05,616
 Po sikur një laborator universitar të
 ishte më shumë se një dhomë plot pajisje?
 
 2
-00:00:05,223 --> 00:00:09,656
+00:00:05,659 --> 00:00:09,944
 Po sikur burimet e tij të lidheshin me një
 sistem digjital që i ndihmon studentët të
 
 3
-00:00:09,696 --> 00:00:12,601
+00:00:09,984 --> 00:00:12,845
 mësojnë dhe mësimdhënësit
 t'i menaxhojnë pajisjet?
 
 4
-00:00:12,916 --> 00:00:18,337
+00:00:13,201 --> 00:00:18,698
 Të dish çka ka, ku ndodhet dhe kush e
 përdor, nuk duhet të varet nga kujtesa ose
 
 5
-00:00:18,377 --> 00:00:19,543
+00:00:18,738 --> 00:00:19,712
 listat në letër.
 
 6
-00:00:19,715 --> 00:00:24,005
+00:00:20,068 --> 00:00:24,509
 Në Universitetin e Prishtinës, ekipi ynë
 e trajtoi këtë sfidë përmes Internetit të
 
 7
-00:00:24,045 --> 00:00:29,419
+00:00:24,549 --> 00:00:29,470
 Gjërave, duke e kthyer Lab STEAM
 302 në një mjedis mësimor të lidhur.
 
 8
-00:00:31,000 --> 00:00:36,200
+00:00:31,186 --> 00:00:36,117
 Ne e dizajnuam Arduino Sensor Lab si një
 platformë që lidh dy aspekte thelbësore të
 
 9
-00:00:36,240 --> 00:00:40,220
+00:00:36,157 --> 00:00:40,147
 laboratorit: mësimin dhe
 menaxhimin e burimeve.
 
 10
-00:00:40,260 --> 00:00:44,690
+00:00:40,187 --> 00:00:44,734
 Studentët mund ta eksplorojnë Arduinon,
 t'i kuptojnë sensorët dhe të ushtrojnë me
 
 11
-00:00:44,730 --> 00:00:49,320
+00:00:44,774 --> 00:00:49,384
 aktivitete interaktive, ndërsa mësimdhënësit
 menaxhojnë pajisjet dhe ndjekin
 
 12
-00:00:49,360 --> 00:00:51,400
+00:00:49,424 --> 00:00:51,438
 lëvizjet e regjistruara.
 
 13
-00:00:51,440 --> 00:00:56,280
+00:00:51,579 --> 00:00:56,451
 Në vend të mjeteve të ndara, ndërtuam një
 sistem të integruar që i lidh aktivitetet
 
 14
-00:00:56,320 --> 00:00:59,150
+00:00:56,491 --> 00:00:59,476
 mësimore me burimet fizike të laboratorit.
 
 15
-00:01:01,000 --> 00:01:05,749
+00:01:01,329 --> 00:01:06,622
 Platforma jonë mësimore i njofton studentët
 me tridhjetë e shtatë modulet e Arduino
 
 16
-00:01:05,789 --> 00:01:06,907
+00:01:06,662 --> 00:01:08,035
 Sensor Kit.
 
 17
-00:01:06,947 --> 00:01:12,133
+00:01:08,075 --> 00:01:13,395
 Faqja e secilit modul shpjegon qëllimin,
 si funksionon, lidhjet dhe zbatimet
 
 18
-00:01:12,173 --> 00:01:13,040
+00:01:13,435 --> 00:01:14,222
 praktike.
 
 19
-00:01:13,080 --> 00:01:18,747
+00:01:14,262 --> 00:01:19,955
 Kuizet interaktive, kartelat mësimore dhe
 idetë për projekte e mbështesin mësimin,
 
 20
-00:01:18,787 --> 00:01:22,747
+00:01:19,995 --> 00:01:24,782
 ndërsa shembujt e kodit i ndihmojnë
 studentët ta lidhin teorinë me inxhinierinë
 
 21
-00:01:22,787 --> 00:01:23,644
+00:01:24,822 --> 00:01:25,644
 reale.
 
 22
-00:01:23,684 --> 00:01:26,990
+00:01:25,684 --> 00:01:29,132
 Platforma nxit eksplorimin,
 jo mësimin përmendsh.
 
 23
-00:01:31,000 --> 00:01:35,720
+00:01:31,104 --> 00:01:35,502
 Për ta bërë elektronikën më të afrueshme,
 zhvilluam edhe një simulator interaktiv
 
 24
-00:01:35,760 --> 00:01:36,370
+00:01:35,542 --> 00:01:36,648
 3D.
 
 25
-00:01:36,410 --> 00:01:41,640
+00:01:36,688 --> 00:01:41,681
 Studentët mund të eksplorojnë qarqe, të
 kuptojnë komponentët, të ndjekin udhëzimet e
 
 26
-00:01:41,680 --> 00:01:46,680
+00:01:41,721 --> 00:01:46,240
 lidhjes dhe të shohin si ndikon kodi
 i Arduinos në harduerin virtual.
 
 27
-00:01:46,720 --> 00:01:51,640
+00:01:46,445 --> 00:01:51,042
 Kështu lidhen softueri dhe elektronika
 para eksperimenteve fizike.
 
 28
-00:01:51,680 --> 00:01:56,920
+00:01:51,246 --> 00:01:56,638
 Të njëjtat parime inxhinierike i zbatuam
 edhe ne, kur zhvilluam sistemin RFID që i
 
 29
-00:01:56,960 --> 00:01:59,550
+00:01:56,678 --> 00:01:59,465
 lidh pajisjet e laboratorit
 me platformën tonë.
 
 30
-00:02:01,000 --> 00:02:06,991
+00:02:01,173 --> 00:02:07,018
 Në nivelin e harduerit, përdorim
 mikrokontrollerin Arduino Uno dhe lexuesin RFID
 
 31
-00:02:07,060 --> 00:02:09,036
+00:02:07,145 --> 00:02:09,322
 RC522.
 
 32
-00:02:09,086 --> 00:02:14,273
+00:02:09,362 --> 00:02:14,637
 Lexuesi komunikon me Arduinon përmes
 ndërfaqes SPI, me pina të veçantë për të
 
 33
-00:02:14,313 --> 00:02:19,287
+00:02:14,677 --> 00:02:19,863
 dhënat, orën dhe zgjedhjen e çipit, si
 dhe me ushqim prej tre pikë tre voltësh,
 
 34
-00:02:19,327 --> 00:02:20,791
+00:02:19,903 --> 00:02:21,412
 kurrë pesë volt.
 
 35
-00:02:20,958 --> 00:02:26,935
+00:02:21,452 --> 00:02:27,041
 Dy tagje RFID i identifikojnë pajisjet
 tona të demonstrimit, dhe një kabllo USB e
 
 36
-00:02:26,975 --> 00:02:29,407
+00:02:27,081 --> 00:02:29,460
 lidh mikrokontrollerin me kompjuterin.
 
 37
-00:02:31,000 --> 00:02:38,600
+00:02:31,130 --> 00:02:38,904
 Kur një tag RFID afrohet te lexuesi,
 identifikuesi i tij unik kapet nga RC522 dhe
 
 38
-00:02:38,640 --> 00:02:41,227
+00:02:38,944 --> 00:02:41,990
 përpunohet nga firmware-i ynë në Arduino.
 
 39
-00:02:41,267 --> 00:02:46,120
+00:02:42,030 --> 00:02:46,663
 Identifikuesi dërgohet përmes USB serial,
 me nëntëmijë e gjashtëqind baud, te
 
 40
-00:02:46,160 --> 00:02:47,240
+00:02:46,703 --> 00:02:47,622
 kompjuteri.
 
 41
-00:02:47,280 --> 00:02:52,480
+00:02:47,691 --> 00:02:52,922
 Përmes lidhjes Web Serial të shfletuesit,
 LabTrack e njeh pajisjen e regjistruar dhe
 
 42
-00:02:52,520 --> 00:02:57,409
+00:02:52,962 --> 00:02:57,870
 e interpreton skanimin sipas modit aktual,
 duke e përditësuar gjendjen e pajisjes në
 
 43
-00:02:57,449 --> 00:02:59,071
+00:02:57,910 --> 00:02:59,407
 sistemin tonë digjital.
 
 44
-00:03:01,000 --> 00:03:04,190
+00:03:01,156 --> 00:03:04,086
 Këtu bashkohen sistemi
 fizik dhe ai digjital.
 
 45
-00:03:04,480 --> 00:03:08,590
+00:03:04,336 --> 00:03:08,166
 Një tag RFID është regjistruar
 për një Sensor Kit.
 
 46
-00:03:08,640 --> 00:03:14,060
+00:03:08,236 --> 00:03:13,976
 Kur tagu skanohet për ta huazuar pajisjen,
 LabTrack e njeh atë dhe e regjistron
 
 47
-00:03:14,100 --> 00:03:14,910
+00:03:14,016 --> 00:03:14,886
 daljen.
 
 48
-00:03:14,960 --> 00:03:21,040
+00:03:15,036 --> 00:03:21,176
 Numëruesi i daljeve rritet, statusi i pajisjes
 ndryshon në jashtë, dhe lëvizja bëhet
 
 49
-00:03:21,080 --> 00:03:23,710
+00:03:21,216 --> 00:03:23,846
 pjesë e historisë së
 regjistruar të sistemit.
 
 50
-00:03:31,000 --> 00:03:35,080
+00:03:31,641 --> 00:03:35,901
 I njëjti proces vlen edhe për
 burime të tjera të regjistruara.
 
 51
-00:03:35,120 --> 00:03:39,400
+00:03:35,941 --> 00:03:40,541
 Këtu, një tag i dytë RFID
 është i lidhur me një iPad.
 
 52
-00:03:39,440 --> 00:03:44,400
+00:03:40,581 --> 00:03:45,821
 Kur skanohet, sistemi e identifikon
 tabletin veçmas nga Sensor Kit-i dhe e
 
 53
-00:03:44,440 --> 00:03:47,640
+00:03:45,861 --> 00:03:48,851
 përditëson numëruesin e vet të lëvizjeve.
 
 54
-00:03:47,680 --> 00:03:52,460
+00:03:48,901 --> 00:03:54,081
 Kjo tregon si një stacion i vetëm RFID
 mund të menaxhojë kategori të ndryshme
 
 55
-00:03:52,500 --> 00:03:56,990
+00:03:54,121 --> 00:03:58,451
 pajisjesh pa i ngatërruar
 identitetet ose historitë e tyre.
 
 56
-00:04:01,000 --> 00:04:06,080
+00:04:01,142 --> 00:04:07,182
 Përtej numëruesve, krijuam një paraqitje
 digjitale interaktive të laboratorit.
 
 57
-00:04:06,120 --> 00:04:11,653
+00:04:07,222 --> 00:04:12,995
 Kabineti tredimensional pasqyron zonat e
 ruajtjes, dy dyer me nga tri rafte, dhe u
 
 58
-00:04:11,693 --> 00:04:16,263
+00:04:13,035 --> 00:04:17,811
 lejon përdoruesve të eksplorojnë raftet,
 të kërkojnë pajisje dhe ta kuptojnë
 
 59
-00:04:16,303 --> 00:04:18,544
+00:04:17,851 --> 00:04:20,062
 disponueshmërinë e tyre të regjistruar.
 
 60
-00:04:18,584 --> 00:04:23,333
+00:04:20,102 --> 00:04:25,609
 Harta përdor të njëjtat ngjarje skanimi si
 numëruesi, duke i lidhur lëvizjet fizike
 
 61
-00:04:23,373 --> 00:04:26,750
+00:04:25,649 --> 00:04:29,052
 të pajisjeve me një pamje
 vizuale të laboratorit.
 
 62
-00:04:31,000 --> 00:04:36,280
+00:04:31,123 --> 00:04:35,333
 Kur pajisja kthehet, tagu
 i saj RFID skanohet sërish.
 
 63
-00:04:36,320 --> 00:04:41,480
+00:04:35,783 --> 00:04:40,943
 Në Quick mode, LabTrack e kupton që
 pajisja është aktualisht e huazuar dhe e
 
 64
-00:04:41,520 --> 00:04:43,380
+00:04:40,983 --> 00:04:42,453
 regjistron kthimin.
 
 65
-00:04:43,420 --> 00:04:48,910
+00:04:42,563 --> 00:04:47,973
 Numëruesi i hyrjeve rritet, dhe pajisja
 regjistrohet përsëri në zonën e saj.
 
 66
-00:04:49,280 --> 00:04:54,587
+00:04:48,263 --> 00:04:53,276
 Së bashku, këto veprime e plotësojnë një
 cikël të menaxhimit të pajisjeve, nga
 
 67
-00:04:54,627 --> 00:04:58,910
+00:04:53,316 --> 00:04:57,493
 huazimi te kthimi, përmes një
 sistemi të vetëm të lidhur.
 
 68
-00:05:01,000 --> 00:05:06,600
+00:05:01,179 --> 00:05:07,459
 Për mësimdhënësit, platforma i bashkon në
 një vend inventarin, huazimet, lëvizjet e
 
 69
-00:05:06,640 --> 00:05:09,170
+00:05:07,499 --> 00:05:10,414
 regjistruara dhe mjetet e menaxhimit.
 
 70
-00:05:09,210 --> 00:05:14,110
+00:05:10,454 --> 00:05:15,289
 Studentët dhe profesorët kanë ndërfaqe
 të ndryshme, sipas rolit të tyre.
 
 71
-00:05:14,200 --> 00:05:19,008
+00:05:15,379 --> 00:05:20,267
 Meqë çdo gjendje del nga ngjarjet e
 regjistruara të skanimit, historia dhe
 
 72
-00:05:19,048 --> 00:05:22,190
+00:05:20,307 --> 00:05:23,369
 vendndodhja e pajisjeve
 mbeten të qëndrueshme.
 
 73
-00:05:22,480 --> 00:05:27,653
+00:05:23,459 --> 00:05:28,299
 Dizajni modular mundëson edhe regjistrimin
 e pajisjeve dhe zonave të reja në të
 
 74
-00:05:27,693 --> 00:05:28,510
+00:05:28,339 --> 00:05:29,129
 ardhmen.
 
 75
-00:05:31,000 --> 00:05:37,580
+00:05:31,373 --> 00:05:38,673
 Lab STEAM 302 tregon si Interneti i Gjërave
 mund t'i lidhë burimet fizike me përvoja
 
 76
-00:05:37,620 --> 00:05:39,520
+00:05:38,713 --> 00:05:41,093
 digjitale kuptimplota.
 
 77
-00:05:39,560 --> 00:05:44,947
+00:05:41,133 --> 00:05:46,760
 Së bashku, kombinuam inxhinierinë e
 harduerit, zhvillimin e softuerit dhe mësimin
 
 78
-00:05:44,987 --> 00:05:48,600
+00:05:46,800 --> 00:05:51,073
 interaktiv për të zgjidhur një
 sfidë reale të laboratorit.
 
 79
-00:05:48,640 --> 00:05:53,390
+00:05:51,113 --> 00:05:56,243
 Nga pajisjet fizike te dija digjitale,
 ky është Arduino Sensor Lab.
 
