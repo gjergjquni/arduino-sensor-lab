@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useI18n } from '../../hooks/useI18n'
 import type { TKey } from '../../data/labtrack/i18n'
 import { isStaff, type Lang, type Role } from '../../types/labtrack'
+import { asset } from '../../lib/base'
 
 interface NavItem {
   to: string
@@ -69,7 +70,7 @@ export function Navbar() {
       <div className="container nav-inner">
         <Link to="/" className="brand" onClick={close}>
           <span className="brand-mark">
-            <img src="/University_of_Prishtina_logo.svg" alt="Universiteti i Prishtinës" />
+            <img src={asset('/University_of_Prishtina_logo.svg')} alt="Universiteti i Prishtinës" />
           </span>
           <span className="brand-text">
             Arduino Sensor <span style={{ color: 'var(--teal-600)' }}>Lab</span>

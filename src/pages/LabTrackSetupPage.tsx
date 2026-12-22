@@ -7,6 +7,7 @@ import { equipment, isPlaceholderTag } from '../data/labtrack/equipment'
 import { getZone, zones } from '../data/labtrack/zones'
 import { formatDateTime, pick } from '../data/labtrack/i18n'
 import type { Bilingual, Lang, StationMode } from '../types/labtrack'
+import { asset } from '../lib/base'
 
 const STORE = 'asl-rfid-setup-v1'
 
@@ -603,7 +604,7 @@ function PartsStep({ lang }: { lang: Lang }) {
               <tr key={p.img[0]}>
                 <td className="rfid-part-img">
                   {p.img.map((src) => (
-                    <img key={src} src={src} alt={name} loading="lazy" />
+                    <img key={src} src={asset(src)} alt={name} loading="lazy" />
                   ))}
                 </td>
                 <td>{name}</td>

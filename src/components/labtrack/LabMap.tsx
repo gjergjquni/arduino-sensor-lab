@@ -1,6 +1,7 @@
 import { WALL_PHOTO_URL, zones } from '../../data/labtrack/zones'
 import { pick } from '../../data/labtrack/i18n'
 import { useLabTrack } from '../../hooks/useLabTrack'
+import { asset } from '../../lib/base'
 
 interface LabMapProps {
   selectedZoneId: string | null
@@ -23,7 +24,7 @@ export function LabMap({
     <div className="lt-map">
       <svg viewBox="0 0 1000 560" role="img" aria-label={t('map_heading')}>
         {WALL_PHOTO_URL ? (
-          <image href={WALL_PHOTO_URL} x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice" />
+          <image href={asset(WALL_PHOTO_URL)} x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice" />
         ) : (
           <>
             <rect x="0" y="0" width="1000" height="560" rx="18" className="lt-map-wall" />

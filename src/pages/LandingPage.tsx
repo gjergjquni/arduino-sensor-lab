@@ -7,6 +7,7 @@ import { ALLOWED_EMAIL_DOMAIN, DEMO_PROFESSOR_CODE } from '../lib/backend/config
 import { DEMO_PASSWORD, demoAccounts } from '../data/labtrack/people'
 import { errorKey } from '../data/labtrack/authErrors'
 import type { Lang, Role } from '../types/labtrack'
+import { asset } from '../lib/base'
 
 type Tab = 'sign_in' | 'sign_up'
 
@@ -85,7 +86,7 @@ export function LandingPage() {
   return (
     <div className="landing">
       <section className="landing-brand">
-        <img className="landing-logo" src="/University_of_Prishtina_logo.svg" alt="Universiteti i Prishtinës" />
+        <img className="landing-logo" src={asset('/University_of_Prishtina_logo.svg')} alt="Universiteti i Prishtinës" />
         <p className="hero-kicker">{t('landing_kicker')}</p>
         <h1 className="hero-brand">
           Arduino

@@ -6,6 +6,7 @@ import { LabTrackProvider } from '../labtrack/LabTrackProvider'
 import { LandingPage } from '../../pages/LandingPage'
 import { StudentHomePage } from '../../pages/StudentHomePage'
 import { isStaff } from '../../types/labtrack'
+import { asset } from '../../lib/base'
 
 /** Signed out: landing page at "/", everything else redirects there. */
 export function AuthGate() {
@@ -16,7 +17,7 @@ export function AuthGate() {
   if (status === 'loading') {
     return (
       <div className="auth-loading">
-        <img src="/University_of_Prishtina_logo.svg" alt="" />
+        <img src={asset('/University_of_Prishtina_logo.svg')} alt="" />
         <p className="muted">{t('loading')}</p>
       </div>
     )

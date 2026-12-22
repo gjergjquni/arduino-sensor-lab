@@ -14,3 +14,6 @@ RewriteRule ^ index.php [L,QSA]
 <Files "config.example.php">
   Require all denied
 </Files>
+<FilesMatch "\.(sql|md)$">
+  Require all denied
+</FilesMatch>

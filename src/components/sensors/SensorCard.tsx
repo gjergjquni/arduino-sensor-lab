@@ -4,6 +4,7 @@ import type { Sensor } from '../../types/sensor'
 import { SensorIcon } from '../icons/SensorIcon'
 import { ShowInCabinet } from '../labtrack/ShowInCabinet'
 import { kitsWithSensor } from '../../data/labtrack/equipment'
+import { asset } from '../../lib/base'
 
 export function SensorCard({ sensor, index = 0 }: { sensor: Sensor; index?: number }) {
   const labItem = kitsWithSensor(sensor.slug)[0]
@@ -21,7 +22,7 @@ export function SensorCard({ sensor, index = 0 }: { sensor: Sensor; index?: numb
         {sensor.image ? (
           <img
             className="sensor-photo"
-            src={sensor.image}
+            src={asset(sensor.image)}
             alt={sensor.name}
             loading="lazy"
             width={400}

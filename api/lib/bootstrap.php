@@ -16,6 +16,19 @@ if (!is_file($configPath)) {
 /** @var array<string,mixed> $CONFIG */
 $CONFIG = require $configPath;
 
+// Empty api_base / app_url mean "work it out": the same files then run at the root
+// of a domain, on a subdomain, or in any subfolder (e.g. /arduino-sensor-lab/api).
+$scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/index.php'))), '/');
+if (trim((string)($CONFIG['api_base'] ?? '')) === '') {
+    $CONFIG['api_base'] = $scriptDir;
+}
+if (trim((string)($CONFIG['app_url'] ?? '')) === '') {
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $siteDir = rtrim(str_replace('\\', '/', dirname((string)$CONFIG['api_base'])), '/');
+    $CONFIG['app_url'] = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $siteDir;
+}
+
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';

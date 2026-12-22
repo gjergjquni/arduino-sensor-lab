@@ -20,9 +20,11 @@ Aplikacioni është **React (frontend) + PHP API + MySQL**.
 'db_name' => 'emri_databazes',
 'db_user' => 'emri_userit',
 'db_pass' => 'fjalekalimi',
-'app_url' => 'https://domain-i-saj.edu',   // pa / në fund
-'api_base' => '/api',                      // ose '/emri-dosjes/api'
+'app_url' => '',    // bosh: gjendet vetë (rrënjë, subdomain ose nën-dosje)
+'api_base' => '',   // bosh: gjendet vetë
 ```
+
+Udhëzimet e plota hap pas hapi për cPanel janë në fund të `README.md` ("Udhëzime për profesoreshën").
 
 5. Hap faqen në shfletues.
 
@@ -59,7 +61,7 @@ që të shtohet roli dhe llogaria e adminit.
 
 1. [Google Cloud Console](https://console.cloud.google.com/) → Credentials → OAuth 2.0 Client ID (Web).
 2. Authorized JavaScript origins: `https://domain-i-saj.edu`
-3. Authorized redirect URI: `https://domain-i-saj.edu/api/auth/google/callback`
+3. Authorized redirect URI: `https://domain-i-saj.edu/api/auth/google/callback` (në nën-dosje: `https://domain-i-saj.edu/emri-dosjes/api/auth/google/callback`)
 4. Vendos `google_client_id` dhe `google_client_secret` në `api/config.php`.
 
 Për të lejuar vetëm email `.edu`:
@@ -70,4 +72,4 @@ UPDATE app_settings SET setting_value = 'uni-pr.edu' WHERE setting_key = 'allowe
 
 ## Nëse faqja jep 404 te /labtrack
 
-Kontrollo që ekziston `.htaccess` në rrënjë (bashkë me `index.html`) dhe që Apache ka `AllowOverride All`.
+Kontrollo që ekziston `.htaccess` në rrënjë (bashkë me `index.php`) dhe që Apache ka `AllowOverride All`.

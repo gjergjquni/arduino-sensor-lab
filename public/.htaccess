@@ -1,15 +1,20 @@
+# Arduino Sensor Lab: works at the root of a domain, on a subdomain, or in any subfolder.
+# index.php serves the React app and tells it which folder it is in.
+DirectoryIndex index.php index.html
+# Never list folders (sensors/, parts/, assets/)
+Options -Indexes
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
 
-  # Do not touch the PHP API
+  # The PHP API has its own rules in api/.htaccess
   RewriteRule ^api/ - [L]
 
-  # Serve real files as-is
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
+  # Serve real files as-is (assets, photos)
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  # React Router: everything else -> index.html
-  RewriteRule ^ index.html [L]
+  # React Router: every other page -> index.php. Folders too: /sensors is both
+  # a page and the folder of sensor photos, and the page must win.
+  RewriteRule ^ index.php [L]
 </IfModule>

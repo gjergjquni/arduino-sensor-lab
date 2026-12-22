@@ -1,7 +1,9 @@
 import type { LabEvent, Profile } from '../../types/labtrack'
 import { AuthError, type AppSettings, type Backend, type GoogleIntent, type SignUpInput } from './types'
+import { APP_BASE } from '../base'
 
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') || '/api'
+// The API sits in api/ next to index.html, wherever the site is installed.
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') || `${APP_BASE}api`
 
 type ErrorBody = { error?: string; message?: string }
 

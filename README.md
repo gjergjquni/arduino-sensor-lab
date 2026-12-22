@@ -1,6 +1,6 @@
 # Arduino Sensor Lab + LabTrack
 
-**[🇦🇱 Shqip](#-shqip) · [🇬🇧 English](#-english)**
+**[🇦🇱 Shqip](#-shqip) · [🇬🇧 English](#-english) · [🎓 Instalimi për profesoreshën / Install guide for the professor](#-udhëzime-për-profesoreshën--guide-for-the-professor)**
 
 Uebfaqe edukative për **Arduino 37 Sensor Kit** dhe sistemi **LabTrack** për gjurmimin dhe huazimin e pajisjeve të laboratorit me **RFID (RC522 + Arduino Uno)**.
 Projekt për lëndën **IoT (Internet of Things)**, Universiteti i Prishtinës.
@@ -35,6 +35,7 @@ A project for the **IoT (Internet of Things)** course, University of Prishtina.
 11. [Skenari i demos](#11-skenari-i-demos)
 12. [Kufizimet dhe hapat e ardhshëm](#12-kufizimet-dhe-hapat-e-ardhshëm)
 13. [Mjetet dhe falënderimet](#13-mjetet-dhe-falënderimet)
+14. [**Udhëzime për profesoreshën: instalimi në uebfaqen e saj**](#-shqip-instalimi-në-uebfaqen-tuaj)
 
 ### 1. Ekipi
 
@@ -290,7 +291,7 @@ src/
 npm install
 npm run dev          # http://localhost:5173 (demo mode)
 npm run build        # build për prodhim
-npm run zip          # ZIP me React + PHP API për serverin e fakultetit
+npm run zip          # ZIP me React + PHP API për serverin e fakultetit (shih udhëzimet në fund)
 ```
 
 **Llogaritë demo** (fjalëkalimi `demo1234`, kodi i profesoreshës `PROF-2026`):
@@ -303,7 +304,7 @@ npm run zip          # ZIP me React + PHP API për serverin e fakultetit
 | Student | jeta.krasniqi@uni-pr.edu |
 | Student | armele.thaci@uni-pr.edu |
 
-**PHP + MySQL:** importoni `api/database.sql`, kopjoni `api/config.example.php` → `api/config.php`, pastaj `cd api && php -S 127.0.0.1:8080 router.php` dhe `VITE_BACKEND=php` te `.env.local`. Detajet janë te [`DEPLOY-PHP.md`](DEPLOY-PHP.md).
+**PHP + MySQL** (lokalisht; për serverin shih [udhëzimet në fund](#-shqip-instalimi-në-uebfaqen-tuaj)): importoni `api/database.sql`, kopjoni `api/config.example.php` → `api/config.php`, pastaj `cd api && php -S 127.0.0.1:8080 router.php` dhe `VITE_BACKEND=php` te `.env.local`. Detajet janë te [`DEPLOY-PHP.md`](DEPLOY-PHP.md).
 
 **Supabase:** ekzekutoni `supabase/schema.sql`, pastaj vendosni `VITE_SUPABASE_URL` dhe `VITE_SUPABASE_ANON_KEY`.
 
@@ -351,6 +352,7 @@ npm run zip          # ZIP me React + PHP API për serverin e fakultetit
 11. [Demo script](#11-demo-script)
 12. [Limitations and next steps](#12-limitations-and-next-steps)
 13. [Tools and acknowledgements](#13-tools-and-acknowledgements)
+14. [**Guide for the professor: installing it on her website**](#-english-installing-it-on-your-website)
 
 ### 1. Team
 
@@ -583,12 +585,12 @@ The folder structure is in the [Albanian section](#9-arkitektura-teknike).
 npm install
 npm run dev          # http://localhost:5173 (demo mode)
 npm run build        # production build
-npm run zip          # ZIP with React + the PHP API for the faculty server
+npm run zip          # ZIP with React + the PHP API for the faculty server (see the guide at the end)
 ```
 
 **Demo accounts** (password `demo1234`, professor code `PROF-2026`): `admin@uni-pr.edu`, `profesoresha@uni-pr.edu`, and the students `gjergj.cuni@uni-pr.edu`, `jeta.krasniqi@uni-pr.edu`, `armele.thaci@uni-pr.edu`.
 
-**PHP + MySQL:** import `api/database.sql`, copy `api/config.example.php` → `api/config.php`, then `cd api && php -S 127.0.0.1:8080 router.php` and set `VITE_BACKEND=php` in `.env.local`. Details are in [`DEPLOY-PHP.md`](DEPLOY-PHP.md).
+**PHP + MySQL** (locally; for a server see [the guide at the end](#-english-installing-it-on-your-website)): import `api/database.sql`, copy `api/config.example.php` → `api/config.php`, then `cd api && php -S 127.0.0.1:8080 router.php` and set `VITE_BACKEND=php` in `.env.local`. Details are in [`DEPLOY-PHP.md`](DEPLOY-PHP.md).
 
 **Supabase:** run `supabase/schema.sql`, then set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 
@@ -616,3 +618,281 @@ npm run zip          # ZIP with React + the PHP API for the faculty server
 - Thanks to **Prof. Ass. Krenare Nuqi-Pireva** for mentoring us and for the idea of the project.
 - During development the team also used **Claude Code** (an AI coding assistant) for parts of the code, browser testing and documentation. Those commits are marked in the Git history. The team did the hardware, the wiring, the testing with the RC522 and the presentation.
 - The sensor photos are product photos from the internet with their backgrounds removed. Arduino Uno photo: SparkFun Electronics, Wikimedia Commons, CC BY 2.0.
+
+---
+
+## 🎓 Udhëzime për profesoreshën · Guide for the professor
+
+**[🇦🇱 Shqip](#-shqip-instalimi-në-uebfaqen-tuaj) · [🇬🇧 English](#-english-installing-it-on-your-website)**
+
+### 🇦🇱 Shqip: instalimi në uebfaqen tuaj
+
+E nderuar profesoreshë, ky udhëzues tregon si ta shkarkoni krejt projektin dhe si ta vendosni brenda uebfaqes suaj (cPanel), që studentët ta përdorin aty. Uebfaqja dhe API-ja punojnë bashkë me databazën tuaj **MySQL**: llogaritë, huazimet dhe skanimet ruhen te serveri juaj dhe shihen nga çdo kompjuter dhe telefon.
+
+#### A. Çka duhet
+
+| Duhet | Shënim |
+|---|---|
+| Hosting me **cPanel** | File Manager, MySQL Databases dhe phpMyAdmin |
+| **PHP 8.1** ose më i ri, me `pdo_mysql` | cPanel → *Select PHP Version* / *MultiPHP Manager* |
+| **MySQL** ose MariaDB | Një databazë e re, vetëm për këtë projekt |
+| **HTTPS** (certifikatë SSL) | **E domosdoshme për lexuesin RFID**: Chrome e lejon Web Serial dhe Web NFC vetëm në `https://`. cPanel e jep falas me *SSL/TLS Status → Run AutoSSL* |
+| Rreth **25 MB** hapësirë | ZIP-i ka 7 MB |
+
+#### B. Zgjidhni ku do të jetë
+
+I njëjti ZIP punon në të dyja mënyrat, pa ndryshuar asnjë rresht kodi:
+
+| Mënyra | Adresa | Kur |
+|---|---|---|
+| **1. Nën-dosje** | `https://uebfaqja-juaj.edu/arduino-sensor-lab` | Më e thjeshta: është pjesë e uebfaqes suaj ekzistuese |
+| **2. Subdomain** | `https://lab.uebfaqja-juaj.edu` | Nëse doni adresë më vete |
+
+> ⚠️ **Mos e nxirrni ZIP-in drejt e në `public_html`**, pa dosje. Përndryshe `index.php` dhe `.htaccess` të projektit zëvendësojnë ato të uebfaqes suaj. ZIP-i e krijon vetë dosjen `arduino-sensor-lab/`.
+
+#### C. Shkarkimi: dy rrugë
+
+**Rruga 1 (rekomandohet): ZIP-i i gatshëm, pa asnjë program**
+
+1. Shkarkoni: **[arduino-sensor-lab-php.zip](https://github.com/gjergjquni/arduino-sensor-lab/releases/latest/download/arduino-sensor-lab-php.zip)**
+   (ose GitHub → *Releases* në të djathtë → versioni i fundit → `arduino-sensor-lab-php.zip`).
+2. Vazhdoni te [hapi D](#d-ngarkimi-në-cpanel).
+
+> ℹ️ Butoni i gjelbër **Code → Download ZIP** në GitHub shkarkon **kodin burimor**, jo uebfaqen e gatshme. Mos e ngarkoni atë në server. Përdorni `arduino-sensor-lab-php.zip` nga *Releases*, ose ndërtojeni vetë me Rrugën 2.
+
+**Rruga 2: klononi repository-n dhe ndërtojeni vetë** (për kodin e plotë, ose për të ndryshuar diçka)
+
+Duhen [Git](https://git-scm.com/downloads) dhe [Node.js 22 LTS](https://nodejs.org/). Në terminal (Windows: *PowerShell*):
+
+```bash
+git clone https://github.com/gjergjquni/arduino-sensor-lab.git
+cd arduino-sensor-lab
+npm install
+npm run zip
+```
+
+Pas `npm run zip`, në dosjen e projektit krijohet **`arduino-sensor-lab-php.zip`**, i njëjtë me atë të Rrugës 1. Vazhdoni te hapi D.
+
+Për ta parë më parë në kompjuterin tuaj, pa server: `npm run dev` → <http://localhost:5173> (modaliteti demo, të dhënat ruhen vetëm në shfletues).
+
+#### D. Ngarkimi në cPanel
+
+1. Hyni në **cPanel** → **File Manager** → hapni **`public_html`**.
+2. **Upload** → zgjidhni `arduino-sensor-lab-php.zip` → prisni 100%.
+3. Klikoni me të djathtën mbi ZIP-in → **Extract** → **Extract Files**. Krijohet dosja **`public_html/arduino-sensor-lab`**.
+4. Fshini ZIP-in nga serveri, sepse nuk duhet më.
+5. *(Opsionale)* Klikoni me të djathtën mbi dosjen → **Rename**, p.sh. `lab-arduino`. Adresa bëhet `…/lab-arduino` dhe gjithçka përshtatet vetë.
+6. *(Vetëm për subdomain)* cPanel → **Domains** (ose *Subdomains*) → **Create A New Domain** → `lab.uebfaqja-juaj.edu` → hiqni shenjën nga *Share document root* → **Document Root**: `public_html/arduino-sensor-lab` → **Submit**.
+
+> Skedarët `.htaccess` janë të fshehur. Për t'i parë: File Manager → **Settings** (lart djathtas) → **Show Hidden Files (dotfiles)**. Duhet të ketë një `.htaccess` në dosjen kryesore dhe një në `api/`.
+
+#### E. Databaza
+
+1. cPanel → **MySQL® Database Wizard**.
+2. **Hapi 1:** emri i databazës, p.sh. `labtrack`. cPanel shton para prefiksin tuaj, p.sh. **`cpuser_labtrack`**. Shënojeni emrin e plotë.
+3. **Hapi 2:** përdoruesi, p.sh. `lab`, plus një fjalëkalim i fortë (*Password Generator*). Shënoni emrin e plotë (**`cpuser_lab`**) dhe fjalëkalimin.
+4. **Hapi 3:** shënoni **ALL PRIVILEGES** → **Next Step**.
+5. cPanel → **phpMyAdmin** → në të majtë klikoni databazën `cpuser_labtrack` → **Import** → **Choose File** → zgjidhni **`api/database.sql`** nga ZIP-i (e keni edhe në kompjuter, ose shkarkojeni nga File Manager) → **Import**.
+6. Duhet të dalin 3 tabela: `app_settings`, `profiles`, `lab_events`.
+
+#### F. Lidhja me databazën: `api/config.php`
+
+File Manager → `public_html/arduino-sensor-lab/api/config.php` → klik me të djathtën → **Edit**. Ndryshoni **vetëm këto tre rreshta**, me emrat e plotë nga hapi E:
+
+```php
+'db_name' => 'cpuser_labtrack',
+'db_user' => 'cpuser_lab',
+'db_pass' => 'fjalekalimi-qe-e-zgjodhet',
+```
+
+`db_host` mbetet `localhost`. **`app_url` dhe `api_base` lërini bosh (`''`)**: uebfaqja e gjen vetë në cilën dosje ose subdomain është. **Save Changes**.
+
+> 🔒 `config.php` dhe `database.sql` janë të mbrojtur: shfletuesi merr *403 Forbidden* nëse dikush provon t'i hapë.
+
+#### G. Kontrolli
+
+| Hapni | Duhet të shihni |
+|---|---|
+| `https://uebfaqja-juaj.edu/arduino-sensor-lab/api/` | `{"ok":true,"name":"LabTrack PHP API","mode":"php"}` |
+| `https://uebfaqja-juaj.edu/arduino-sensor-lab/` | Faqja e hyrjes së Arduino Sensor Lab |
+
+#### H. Hyrja e parë dhe siguria (e rëndësishme)
+
+1. Hyni me **`admin@uni-pr.edu`** / **`demo1234`**.
+2. Menuja → **Admin** → ndryshoni **fjalëkalimin e adminit** dhe **kodin e profesorit** (`PROF-2026`, kodi që kërkohet kur dikush regjistrohet si profesor).
+3. Ndryshoni fjalëkalimin e **`profesoresha@uni-pr.edu`**, ose krijoni llogarinë tuaj dhe jepini rolin *profesor* ose *admin*.
+4. Llogaritë e studentëve demo (Gjergj, Jeta, Armelë, me `demo1234`) mund t'i fshini ose t'u ndryshoni fjalëkalimin.
+5. *(Opsionale)* Te Admin vendosni domenin e lejuar të email-it, p.sh. `uni-pr.edu` ose `student.uni-pr.edu`, që të regjistrohen vetëm studentët e universitetit.
+
+Studentët regjistrohen vetë te faqja e hyrjes (*Regjistrohu*).
+
+#### I. Lidhja nga uebfaqja juaj
+
+Shtoni në menunë ose në një faqe të uebfaqes suaj një link ose buton te `https://uebfaqja-juaj.edu/arduino-sensor-lab/`, p.sh. *"Arduino Sensor Lab & LabTrack"*.
+
+> ℹ️ Përdorni **link**, jo `<iframe>`. Brenda një iframe, Chrome e bllokon lidhjen me lexuesin USB, përveç nëse iframe-i ka `allow="serial"`.
+
+#### J. Lexuesi RFID në laborator
+
+1. Laptopi i laboratorit: **Chrome** ose **Edge**.
+2. Ngarkoni një herë firmware-in në Arduino ([seksioni 5.3](#53-kodi-në-arduino-firmware)). Lidhjet janë te [seksioni 5.2](#52-lidhjet-rc522--arduino-uno).
+3. Hapni uebfaqen në `https://…` → hyni si profesoreshë → **Numëruesi** → **Lidh lexuesin** → zgjidhni portin e Arduino-s (p.sh. COM8).
+4. Studentët: **Merr pajisjen** → skanojnë kartën në lexues, ose me telefon Android (Chrome, NFC).
+
+#### K. Përditësimi në një version të ri
+
+1. Shkarkoni ZIP-in e ri (Rruga 1 ose 2).
+2. **Ruani një kopje të `api/config.php`** (File Manager → klik me të djathtën → *Download*).
+3. Ngarkoni dhe nxirrni ZIP-in e ri në të njëjtin vend (*Extract* e mbishkruan dosjen).
+4. Kthejeni `api/config.php` tuaj në vend. **Databaza nuk preket**: llogaritë dhe historiku mbeten.
+
+#### L. Nëse diçka nuk punon
+
+| Çka shihni | Shkaku | Zgjidhja |
+|---|---|---|
+| `Not Found` kur rifreskoni një faqe (p.sh. `/labtrack`) | Mungon `.htaccess` ose `mod_rewrite` është i ndalur | Shfaqni skedarët e fshehur (hapi D) dhe kontrolloni të dy `.htaccess`; pyetni hostingun për `mod_rewrite` / `AllowOverride All` |
+| `/api/` tregon `not_configured` | Mungon `api/config.php` | Kopjoni `config.example.php` si `config.php` dhe plotësojeni (hapi F) |
+| `/api/` tregon `db_unavailable` | Emri, përdoruesi ose fjalëkalimi i databazës nuk është i saktë | Përdorni emrat e plotë me prefiks (`cpuser_…`) dhe kontrolloni ALL PRIVILEGES |
+| Hyrja jep gabim pas importit | `database.sql` nuk u importua në databazën e saktë | phpMyAdmin → zgjidhni databazën në të majtë, pastaj Import |
+| Faqe e bardhë ose *500* | PHP më i vjetër se 8.1 | cPanel → *MultiPHP Manager* → PHP 8.1+ për domenin |
+| Butoni **Lidh lexuesin** mungon ose nuk punon | Faqja është në `http://`, ose shfletuesi nuk është Chrome/Edge | Aktivizoni SSL (AutoSSL) dhe hapeni me `https://` |
+| Fotot ose dizajni nuk ngarkohen | ZIP-i u nxor pa dosjen ose pjesërisht | Fshini dosjen dhe nxirreni ZIP-in sërish (hapi D) |
+
+Për pyetje: Gjergj Çuni, Jeta Krasniqi, Armelë Thaçi.
+
+---
+
+### 🇬🇧 English: installing it on your website
+
+Dear Professor, this guide shows how to download the whole project and put it inside your website (cPanel), so students can use it there. The website and its API work together with your **MySQL** database: accounts, loans and scans are stored on your server and seen from every computer and phone.
+
+#### A. What you need
+
+| Need | Note |
+|---|---|
+| **cPanel** hosting | File Manager, MySQL Databases and phpMyAdmin |
+| **PHP 8.1** or newer, with `pdo_mysql` | cPanel → *Select PHP Version* / *MultiPHP Manager* |
+| **MySQL** or MariaDB | One new database, only for this project |
+| **HTTPS** (SSL certificate) | **Required for the RFID reader**: Chrome only allows Web Serial and Web NFC on `https://`. cPanel gives it for free with *SSL/TLS Status → Run AutoSSL* |
+| About **25 MB** of space | The ZIP is 7 MB |
+
+#### B. Choose where it goes
+
+The same ZIP works both ways, without changing a line of code:
+
+| Option | Address | When |
+|---|---|---|
+| **1. Subfolder** | `https://your-site.edu/arduino-sensor-lab` | Simplest: it becomes part of your existing website |
+| **2. Subdomain** | `https://lab.your-site.edu` | If you want an address of its own |
+
+> ⚠️ **Do not extract the ZIP straight into `public_html`** without its folder, or the project's `index.php` and `.htaccess` will replace your website's. The ZIP creates the `arduino-sensor-lab/` folder itself.
+
+#### C. Download: two ways
+
+**Way 1 (recommended): the ready ZIP, no programs needed**
+
+1. Download: **[arduino-sensor-lab-php.zip](https://github.com/gjergjquni/arduino-sensor-lab/releases/latest/download/arduino-sensor-lab-php.zip)**
+   (or GitHub → *Releases* on the right → the latest version → `arduino-sensor-lab-php.zip`).
+2. Go on to [step D](#d-upload-to-cpanel).
+
+> ℹ️ GitHub's green **Code → Download ZIP** button downloads the **source code**, not the ready website. Don't upload that to the server. Use `arduino-sensor-lab-php.zip` from *Releases*, or build it yourself with Way 2.
+
+**Way 2: clone the repository and build it yourself** (for the full code, or to change something)
+
+You need [Git](https://git-scm.com/downloads) and [Node.js 22 LTS](https://nodejs.org/). In a terminal (Windows: *PowerShell*):
+
+```bash
+git clone https://github.com/gjergjquni/arduino-sensor-lab.git
+cd arduino-sensor-lab
+npm install
+npm run zip
+```
+
+`npm run zip` creates **`arduino-sensor-lab-php.zip`** in the project folder, the same as in Way 1. Go on to step D.
+
+To try it on your own computer first, without a server: `npm run dev` → <http://localhost:5173> (demo mode, data stays in the browser).
+
+#### D. Upload to cPanel
+
+1. Sign in to **cPanel** → **File Manager** → open **`public_html`**.
+2. **Upload** → choose `arduino-sensor-lab-php.zip` → wait for 100%.
+3. Right-click the ZIP → **Extract** → **Extract Files**. This creates **`public_html/arduino-sensor-lab`**.
+4. Delete the ZIP from the server; it is no longer needed.
+5. *(Optional)* Right-click the folder → **Rename**, e.g. `arduino-lab`. The address becomes `…/arduino-lab` and everything adapts by itself.
+6. *(Subdomain only)* cPanel → **Domains** (or *Subdomains*) → **Create A New Domain** → `lab.your-site.edu` → untick *Share document root* → **Document Root**: `public_html/arduino-sensor-lab` → **Submit**.
+
+> `.htaccess` files are hidden. To see them: File Manager → **Settings** (top right) → **Show Hidden Files (dotfiles)**. There must be one `.htaccess` in the main folder and one in `api/`.
+
+#### E. Database
+
+1. cPanel → **MySQL® Database Wizard**.
+2. **Step 1:** the database name, e.g. `labtrack`. cPanel adds your prefix in front, e.g. **`cpuser_labtrack`**. Write down the full name.
+3. **Step 2:** a user, e.g. `lab`, with a strong password (*Password Generator*). Write down the full name (**`cpuser_lab`**) and the password.
+4. **Step 3:** tick **ALL PRIVILEGES** → **Next Step**.
+5. cPanel → **phpMyAdmin** → click the database `cpuser_labtrack` on the left → **Import** → **Choose File** → pick **`api/database.sql`** from the ZIP (you have it on your computer, or download it from File Manager) → **Import**.
+6. You should see 3 tables: `app_settings`, `profiles`, `lab_events`.
+
+#### F. Connect to the database: `api/config.php`
+
+File Manager → `public_html/arduino-sensor-lab/api/config.php` → right-click → **Edit**. Change **only these three lines**, with the full names from step E:
+
+```php
+'db_name' => 'cpuser_labtrack',
+'db_user' => 'cpuser_lab',
+'db_pass' => 'the-password-you-chose',
+```
+
+`db_host` stays `localhost`. **Leave `app_url` and `api_base` empty (`''`)**: the website works out by itself which folder or subdomain it is in. **Save Changes**.
+
+> 🔒 `config.php` and `database.sql` are protected: a browser gets *403 Forbidden* if anyone tries to open them.
+
+#### G. Check it
+
+| Open | You should see |
+|---|---|
+| `https://your-site.edu/arduino-sensor-lab/api/` | `{"ok":true,"name":"LabTrack PHP API","mode":"php"}` |
+| `https://your-site.edu/arduino-sensor-lab/` | The Arduino Sensor Lab sign-in page |
+
+#### H. First sign-in and security (important)
+
+1. Sign in with **`admin@uni-pr.edu`** / **`demo1234`**.
+2. Menu → **Admin** → change the **admin password** and the **professor code** (`PROF-2026`, the code asked for when someone signs up as a professor).
+3. Change the password of **`profesoresha@uni-pr.edu`**, or create your own account and give it the *professor* or *admin* role.
+4. You can delete the demo student accounts (Gjergj, Jeta, Armelë, with `demo1234`) or change their passwords.
+5. *(Optional)* In Admin, set the allowed email domain, e.g. `uni-pr.edu` or `student.uni-pr.edu`, so only university students can sign up.
+
+Students sign up by themselves on the sign-in page (*Sign up*).
+
+#### I. Linking from your website
+
+Add a link or a button in your website's menu or on one of its pages to `https://your-site.edu/arduino-sensor-lab/`, e.g. *"Arduino Sensor Lab & LabTrack"*.
+
+> ℹ️ Use a **link**, not an `<iframe>`. Inside an iframe, Chrome blocks the connection to the USB reader unless the iframe has `allow="serial"`.
+
+#### J. The RFID reader in the lab
+
+1. The lab laptop: **Chrome** or **Edge**.
+2. Upload the firmware to the Arduino once ([section 5.3](#53-arduino-code-firmware)). The wiring is in [section 5.2](#52-wiring-rc522--arduino-uno).
+3. Open the website on `https://…` → sign in as professor → **Counter** → **Connect reader** → choose the Arduino's port (e.g. COM8).
+4. Students: **Take an item** → scan the card on the reader, or with an Android phone (Chrome, NFC).
+
+#### K. Updating to a new version
+
+1. Download the new ZIP (Way 1 or 2).
+2. **Keep a copy of `api/config.php`** (File Manager → right-click → *Download*).
+3. Upload and extract the new ZIP in the same place (*Extract* overwrites the folder).
+4. Put your `api/config.php` back. **The database is not touched**: accounts and history stay.
+
+#### L. If something doesn't work
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `Not Found` when you reload a page (e.g. `/labtrack`) | `.htaccess` is missing or `mod_rewrite` is off | Show hidden files (step D) and check both `.htaccess` files; ask the host for `mod_rewrite` / `AllowOverride All` |
+| `/api/` shows `not_configured` | `api/config.php` is missing | Copy `config.example.php` to `config.php` and fill it in (step F) |
+| `/api/` shows `db_unavailable` | The database name, user or password is wrong | Use the full names with the prefix (`cpuser_…`) and check ALL PRIVILEGES |
+| Sign-in fails after the import | `database.sql` was not imported into the right database | phpMyAdmin → pick the database on the left first, then Import |
+| White page or *500* | PHP older than 8.1 | cPanel → *MultiPHP Manager* → PHP 8.1+ for the domain |
+| **Connect reader** is missing or does nothing | The page is on `http://`, or the browser is not Chrome/Edge | Turn on SSL (AutoSSL) and open it with `https://` |
+| Photos or the design don't load | The ZIP was extracted without its folder, or only partly | Delete the folder and extract the ZIP again (step D) |
+
+Questions: Gjergj Çuni, Jeta Krasniqi, Armelë Thaçi.

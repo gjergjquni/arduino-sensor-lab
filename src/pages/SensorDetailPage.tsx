@@ -11,6 +11,7 @@ import { formatDate, formatDateTime } from '../data/labtrack/i18n'
 import { openLoanFor } from '../lib/labtrack'
 import { useLabTrack } from '../hooks/useLabTrack'
 import { ShowInCabinet } from '../components/labtrack/ShowInCabinet'
+import { asset } from '../lib/base'
 
 export function SensorDetailPage() {
   const { slug } = useParams()
@@ -56,7 +57,7 @@ export function SensorDetailPage() {
           {sensor.image ? (
             <img
               className="detail-photo"
-              src={sensor.image}
+              src={asset(sensor.image)}
               alt={sensor.name}
               width={280}
               height={280}

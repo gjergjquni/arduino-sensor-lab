@@ -99,3 +99,15 @@ function profile_row_to_api(array $row): array
         'role' => $row['role'],
     ];
 }
+
+/**
+ * Google's return address: the site's origin plus the API path. app_url may already
+ * hold the subfolder (https://site.edu/arduino-sensor-lab) and api_base holds it too
+ * (/arduino-sensor-lab/api), so only the scheme and host of app_url are used.
+ */
+function google_redirect_uri(array $CONFIG): string
+{
+    $u = parse_url((string)$CONFIG['app_url']);
+    $origin = ($u['scheme'] ?? 'https') . '://' . ($u['host'] ?? 'localhost') . (isset($u['port']) ? ':' . $u['port'] : '');
+    return $origin . rtrim((string)$CONFIG['api_base'], '/') . '/auth/google/callback';
+}

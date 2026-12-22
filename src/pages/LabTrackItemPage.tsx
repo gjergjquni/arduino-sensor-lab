@@ -9,6 +9,7 @@ import { sensors } from '../data/sensors'
 import { formatDate, formatDateTime, pick, type TKey } from '../data/labtrack/i18n'
 import { eventsForItem, openLoanFor, returnedLate } from '../lib/labtrack'
 import { isStaff, type LabEvent, type ScanSource } from '../types/labtrack'
+import { asset } from '../lib/base'
 
 const sourceKey: Record<ScanSource, TKey> = {
   reader: 'src_reader',
@@ -150,7 +151,7 @@ export function LabTrackItemPage() {
                   .map((s) => (
                     <li key={s.slug}>
                       <Link to={`/sensors/${s.slug}`}>
-                        {s.image && <img src={s.image} alt="" loading="lazy" />}
+                        {s.image && <img src={asset(s.image)} alt="" loading="lazy" />}
                         <span>
                           <strong>{s.code}</strong> {s.name.replace(`${s.code} `, '')}
                         </span>

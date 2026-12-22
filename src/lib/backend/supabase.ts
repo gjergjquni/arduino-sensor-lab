@@ -2,6 +2,7 @@ import { createClient, type AuthError as SupabaseAuthError } from '@supabase/sup
 import type { LabEvent, Profile, Role } from '../../types/labtrack'
 import { ALLOWED_EMAIL_DOMAIN, SUPABASE_ANON_KEY, SUPABASE_URL, emailAllowed } from './config'
 import { AuthError, type Backend, type GoogleIntent } from './types'
+import { APP_BASE } from '../base'
 
 const INTENT_KEY = 'asl-google-intent-v1'
 const PAGE = 1000
@@ -102,7 +103,7 @@ export function createSupabaseBackend(): Backend {
         email: input.email.trim(),
         password: input.password,
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: window.location.origin + APP_BASE,
           data: {
             first_name: input.firstName.trim(),
             last_name: input.lastName.trim(),
@@ -123,7 +124,7 @@ export function createSupabaseBackend(): Backend {
       const { error } = await client.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: window.location.origin + APP_BASE,
           queryParams: ALLOWED_EMAIL_DOMAIN ? { hd: ALLOWED_EMAIL_DOMAIN } : undefined,
         },
       })

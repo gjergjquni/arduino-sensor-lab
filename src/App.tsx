@@ -25,10 +25,11 @@ import { AuthGate, RequireAdmin, RequireProfessor, RoleHome } from './components
 import { SystemAdminPage } from './pages/SystemAdminPage'
 import { SimulatorPage } from './pages/SimulatorPage'
 import { SimulatorLessonPage } from './pages/SimulatorLessonPage'
+import { ROUTER_BASENAME } from './lib/base'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={ROUTER_BASENAME}>
       <I18nProvider>
         <AuthProvider>
           <Routes>

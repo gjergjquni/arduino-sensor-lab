@@ -327,7 +327,7 @@ function handle_google_start(array $CONFIG, PDO $pdo): never
         'professorCode' => $code,
     ];
 
-    $redirectUri = rtrim((string)$CONFIG['app_url'], '/') . rtrim((string)$CONFIG['api_base'], '/') . '/auth/google/callback';
+    $redirectUri = google_redirect_uri($CONFIG);
     $params = http_build_query([
         'client_id' => $clientId,
         'redirect_uri' => $redirectUri,
@@ -370,7 +370,7 @@ function handle_google_callback(array $CONFIG, PDO $pdo): never
         $frontError('google_unavailable');
     }
 
-    $redirectUri = $appUrl . rtrim((string)$CONFIG['api_base'], '/') . '/auth/google/callback';
+    $redirectUri = google_redirect_uri($CONFIG);
     $token = google_post('https://oauth2.googleapis.com/token', [
         'code' => $code,
         'client_id' => $clientId,
