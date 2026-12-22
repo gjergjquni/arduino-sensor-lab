@@ -44,7 +44,7 @@ function getSerial(): SerialLike | undefined {
 }
 
 /**
- * Reads lines like `UID:04A1B2C3` from the Arduino sketch in
+ * Reads lines like `UID:04A1B2C3` (or `UID: 04 A1 B2 C3`) from the Arduino sketch in
  * `firmware/labtrack_reader` over USB, and can send `ALERT` / `OK` back.
  */
 export function useRfidReader(onUid: (uid: string) => void) {
@@ -82,14 +82,17 @@ export function useRfidReader(onUid: (uid: string) => void) {
       pushLog('in', line)
     } else if (chip) pushLog('in', line, { chip: chip[1] === 'OK' ? 'ok' : 'missing', chipVersion: chip[2] || null })
     else pushLog('in', line)
-    const match = /^UID:([0-9A-Fa-f]+)$/.exec(line)
+    // "UID:ECF2AE89" from our sketch, or "UID: EC F2 AE 89" from common example sketches.
+    const match = /^UID\s*:\s*((?:[0-9A-Fa-f]{2}[\s:-]?){4,10})$/.exec(line)
     if (!match) return
     // Firmware v1 never reports the chip: a UID proves it works.
     setDiag((d) => (d.chip === 'ok' ? d : { ...d, chip: 'ok' }))
-    const uid = match[1].toUpperCase()
+    const uid = match[1].replace(/[\s:-]/g, '').toUpperCase()
     const now = Date.now()
-    if (lastRef.current.uid === uid && now - lastRef.current.at < REPEAT_WINDOW_MS) return
+    const same = lastRef.current.uid === uid && now - lastRef.current.at < REPEAT_WINDOW_MS
+    // A card held on the reader keeps repeating: it counts once until it is taken away.
     lastRef.current = { uid, at: now }
+    if (same) return
     onUidRef.current(uid)
   }, [pushLog])
 

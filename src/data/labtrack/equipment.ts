@@ -41,7 +41,8 @@ const kits: Equipment[] = Array.from({ length: KIT_COUNT }, (_, i) => ({
   id: i === 0 ? 'eq-sensor-kit' : `eq-sensor-kit-${pad(i + 1)}`,
   name: { sq: `Kit me 37 sensorë #${i + 1}`, en: `37 Sensor Kit #${i + 1}` },
   category: kitCat,
-  tagUid: i === 0 ? 'PH-0101' : `PH-K${pad(i + 1)}`,
+  // Kit #1 carries the blue key fob, read on the lab's RC522.
+  tagUid: i === 0 ? '8310B989' : `PH-K${pad(i + 1)}`,
   homeZoneId: shelfFor('A', i, KIT_COUNT),
   contents: KIT_CONTENTS,
   placeholder: false,
@@ -51,7 +52,8 @@ const ipads: Equipment[] = Array.from({ length: IPAD_COUNT }, (_, i) => ({
   id: i === 0 ? 'eq-ipad' : `eq-ipad-${pad(i + 1)}`,
   name: same(`iPad #${i + 1}`),
   category: tabletCat,
-  tagUid: i === 0 ? 'PH-0102' : `PH-I${pad(i + 1)}`,
+  // iPad #1 carries the white card, read on the lab's RC522.
+  tagUid: i === 0 ? 'ECF2AE89' : `PH-I${pad(i + 1)}`,
   homeZoneId: shelfFor('B', i, IPAD_COUNT),
   placeholder: false,
 }))
