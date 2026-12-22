@@ -3502,3 +3502,21 @@ p {
   flex: 1;
   min-width: 0;
 }
+
+.counter-help {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: rgba(220, 38, 38, 0.07);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+.counter-help strong {
+  color: var(--danger);
+}
+
+.counter-help ol {
+  margin: 0.4rem 0 0.4rem 1.1rem;
+  padding: 0;
+  line-height: 1.6;
+}

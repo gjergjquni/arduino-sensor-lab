@@ -50,6 +50,7 @@ export function LabTrackCounterPage() {
     connectReader,
     disconnectReader,
     readerDiag,
+    readerError,
   } = useLabTrack()
   const L = (sq: string, en: string) => (lang === 'en' ? en : sq)
   const [since, setSince] = useState(readSince)
@@ -135,7 +136,9 @@ export function LabTrackCounterPage() {
                 ? L('Përdor Chrome ose Edge', 'Use Chrome or Edge')
                 : readerStatus === 'connecting'
                   ? L('Duke u lidhur…', 'Connecting…')
-                  : L('Lexuesi nuk është i lidhur', 'Reader not connected')}
+                  : readerStatus === 'error'
+                    ? L('Lidhja dështoi', 'Connection failed')
+                    : L('Lexuesi nuk është i lidhur', 'Reader not connected')}
           </span>
           {readerStatus === 'connected' ? (
             <button type="button" className="btn btn-secondary btn-sm" onClick={disconnectReader}>
@@ -173,6 +176,55 @@ export function LabTrackCounterPage() {
           )}
         </div>
       </div>
+
+      {readerStatus === 'error' && readerError && (
+        <div className="counter-help">
+          <strong>
+            {readerError.kind === 'busy'
+              ? L('Porti është i zënë nga një program tjetër.', 'The port is busy: another program is using it.')
+              : readerError.kind === 'lost'
+                ? L('Lidhja me Arduino u ndërpre.', 'The connection to the Arduino was lost.')
+                : L('Porti nuk u hap.', 'The port could not be opened.')}
+          </strong>
+          <ol>
+            {readerError.kind === 'lost' ? (
+              <>
+                <li>{L('Kontrollo kabllon USB (mos e lëviz gjatë skanimit).', 'Check the USB cable (do not move it while scanning).')}</li>
+                <li>{L('Mos bëj Upload nga Arduino IDE ndërsa faqja është e lidhur.', 'Do not Upload from the Arduino IDE while the page is connected.')}</li>
+                <li>{L('Shtyp përsëri “Lidh lexuesin”.', 'Press “Connect reader” again.')}</li>
+              </>
+            ) : (
+              <>
+                <li>
+                  {L(
+                    'Në Arduino IDE mbyll skedën “Serial Monitor” (X) — ose mbylle krejt Arduino IDE.',
+                    'In the Arduino IDE close the “Serial Monitor” tab (X) — or close the Arduino IDE completely.',
+                  )}
+                </li>
+                <li>
+                  {L(
+                    'Mbyll edhe skedat e tjera të shfletuesit me këtë faqe: vetëm një skedë mund ta përdorë portin.',
+                    'Close other browser tabs with this site: only one tab can use the port.',
+                  )}
+                </li>
+                <li>
+                  {L(
+                    'Shtyp “Lidh lexuesin” dhe zgjidh portin e saktë (p.sh. COM8, ku është lidhur RC522), jo një Arduino tjetër.',
+                    'Press “Connect reader” and pick the right port (e.g. COM8, where the RC522 is wired), not another Arduino.',
+                  )}
+                </li>
+                <li>
+                  {L(
+                    'Nëse prapë nuk hapet: hiqe kabllon USB, prit 3 sekonda, vendose përsëri.',
+                    'If it still fails: unplug the USB cable, wait 3 seconds, plug it back in.',
+                  )}
+                </li>
+              </>
+            )}
+          </ol>
+          <small className="muted">{readerError.message}</small>
+        </div>
+      )}
 
       {lastMsg && <div className={`counter-msg ${lastMsg.ok ? 'ok' : 'bad'}`}>{lastMsg.text}</div>}
 

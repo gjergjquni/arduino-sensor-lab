@@ -14,6 +14,14 @@ interface SerialLike {
 
 export type ReaderStatus = 'unsupported' | 'disconnected' | 'connecting' | 'connected' | 'error'
 
+/**
+ * Why the last connection failed:
+ * busy  – another program (usually the Arduino IDE Serial Monitor) holds the port;
+ * lost  – the port was open and then went away (cable pulled, board reset by an upload);
+ * other – anything else, with the browser's message.
+ */
+export type ReaderError = { kind: 'busy' | 'lost' | 'other'; message: string } | null
+
 /** What the sketch reported about the RC522: ok, not answering, or nothing yet. */
 export type ChipStatus = 'unknown' | 'ok' | 'missing'
 
@@ -73,6 +81,7 @@ export function useRfidReader(onUid: (uid: string) => void) {
   const onUidRef = useRef(onUid)
   const lastRef = useRef<{ uid: string; at: number }>({ uid: '', at: 0 })
   const [diag, setDiag] = useState<ReaderDiagnostics>(EMPTY_DIAG)
+  const [error, setError] = useState<ReaderError>(null)
   const logId = useRef(0)
 
   const pushLog = useCallback((dir: 'in' | 'out', text: string, patch: Partial<ReaderDiagnostics> = {}) => {
@@ -133,14 +142,35 @@ export function useRfidReader(onUid: (uid: string) => void) {
     const serial = getSerial()
     if (!serial || portRef.current) return
     setStatus('connecting')
+    setError(null)
     let port: SerialPortLike
     try {
       port = await serial.requestPort()
+    } catch {
+      // The person closed the port picker without choosing.
+      setStatus('disconnected')
+      return
+    }
+    try {
       await port.open({ baudRate })
     } catch (err) {
-      const cancelled = err instanceof DOMException && err.name === 'NotFoundError'
-      setStatus(cancelled ? 'disconnected' : 'error')
-      return
+      const name = err instanceof DOMException ? err.name : ''
+      const message = err instanceof Error ? err.message : String(err)
+      if (name === 'InvalidStateError') {
+        // Still open from an earlier connection in this tab: close it and try once more.
+        try {
+          await port.close()
+          await port.open({ baudRate })
+        } catch (again) {
+          setError({ kind: 'busy', message: again instanceof Error ? again.message : String(again) })
+          setStatus('error')
+          return
+        }
+      } else {
+        setError({ kind: name === 'NetworkError' ? 'busy' : 'other', message })
+        setStatus('error')
+        return
+      }
     }
     if (!port.readable) {
       setStatus('error')
@@ -185,6 +215,7 @@ export function useRfidReader(onUid: (uid: string) => void) {
       await port.close().catch(() => undefined)
       readerRef.current = null
       portRef.current = null
+      if (failed) setError({ kind: 'lost', message: 'The port closed while reading.' })
       setStatus(failed ? 'error' : 'disconnected')
     }
   }, [handleLine, sendCommand])
@@ -195,5 +226,5 @@ export function useRfidReader(onUid: (uid: string) => void) {
     }
   }, [])
 
-  return { status, connect, disconnect, sendCommand, diag }
+  return { status, error, connect, disconnect, sendCommand, diag }
 }

@@ -34,6 +34,7 @@ import {
   useRfidReader,
   type ReaderCommand,
   type ReaderDiagnostics,
+  type ReaderError,
   type ReaderStatus,
 } from '../../hooks/useRfidReader'
 import { useI18n } from '../../hooks/useI18n'
@@ -92,6 +93,7 @@ export interface LabTrackContextValue {
   resetDemo: () => void
 
   readerStatus: ReaderStatus
+  readerError: ReaderError
   /** Opens the USB port; 9600 baud unless the sketch uses another speed. */
   connectReader: (baudRate?: number) => void
   disconnectReader: () => void
@@ -540,6 +542,7 @@ export function LabTrackProvider({ me, children }: { me: Profile; children: Reac
     canResetDemo: (backend.mode === 'demo' || backend.mode === 'live') && isStaff(role),
     resetDemo,
     readerStatus: reader.status,
+    readerError: reader.error,
     connectReader: (baudRate?: number) => void reader.connect(baudRate),
     disconnectReader: () => void reader.disconnect(),
     signalReader,
