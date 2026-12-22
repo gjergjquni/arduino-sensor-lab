@@ -3,17 +3,20 @@
     "gjergj": {
       "name": "Gjergj Çuni",
       "voiceId": "bIHbv24MWmeRgasZH58o",
-      "voiceName": "Will"
+      "voiceName": "Will",
+      "stability": 1.0
     },
     "jeta": {
       "name": "Jeta Krasniqi",
       "voiceId": "EXAVITQu4vr4xnSDxMaL",
-      "voiceName": "Sarah"
+      "voiceName": "Sarah",
+      "stability": 0.5
     },
     "armele": {
       "name": "Armelë Thaçi",
       "voiceId": "Xb7hH8MSUJpSbSDYk0k2",
-      "voiceName": "Alice"
+      "voiceName": "Alice",
+      "stability": 0.5
     }
   },
   "segments": [
@@ -102,5 +105,6 @@
       "text": "Lab STEAM 302 tregon si Interneti i Gjërave mund t'i lidhë burimet fizike me përvoja digjitale kuptimplota. Së bashku, kombinuam inxhinierinë e harduerit, zhvillimin e softuerit dhe mësimin interaktiv për të zgjidhur një sfidë reale të laboratorit. Nga pajisjet fizike te dija digjitale, ky është Arduino Sensor Lab."
     }
   ],
-  "language": "sq"
+  "language": "sq",
+  "styleTag": "[speaking fluent native Albanian, Kosovo accent, calm and clear]"
 }
