@@ -654,11 +654,11 @@ I njëjti ZIP punon në të dyja mënyrat, pa ndryshuar asnjë rresht kodi:
 
 **Rruga 1 (rekomandohet): ZIP-i i gatshëm, pa asnjë program**
 
-1. Shkarkoni: **[arduino-sensor-lab-php.zip](https://github.com/gjergjquni/arduino-sensor-lab/releases/latest/download/arduino-sensor-lab-php.zip)**
-   (ose GitHub → *Releases* në të djathtë → versioni i fundit → `arduino-sensor-lab-php.zip`).
+1. Shkarkoni: **[arduino-sensor-lab-php.zip](https://github.com/gjergjquni/arduino-sensor-lab/raw/main/download/arduino-sensor-lab-php.zip)**
+   (ose në GitHub: dosja `download/` → `arduino-sensor-lab-php.zip` → butoni **Download raw file**).
 2. Vazhdoni te [hapi D](#d-ngarkimi-në-cpanel).
 
-> ℹ️ Butoni i gjelbër **Code → Download ZIP** në GitHub shkarkon **kodin burimor**, jo uebfaqen e gatshme. Mos e ngarkoni atë në server. Përdorni `arduino-sensor-lab-php.zip` nga *Releases*, ose ndërtojeni vetë me Rrugën 2.
+> ℹ️ Butoni i gjelbër **Code → Download ZIP** në GitHub shkarkon **kodin burimor**, jo uebfaqen e gatshme. Mos e ngarkoni atë në server. Përdorni `arduino-sensor-lab-php.zip` nga dosja `download/`, ose ndërtojeni vetë me Rrugën 2.
 
 **Rruga 2: klononi repository-n dhe ndërtojeni vetë** (për kodin e plotë, ose për të ndryshuar diçka)
 
@@ -791,11 +791,11 @@ The same ZIP works both ways, without changing a line of code:
 
 **Way 1 (recommended): the ready ZIP, no programs needed**
 
-1. Download: **[arduino-sensor-lab-php.zip](https://github.com/gjergjquni/arduino-sensor-lab/releases/latest/download/arduino-sensor-lab-php.zip)**
-   (or GitHub → *Releases* on the right → the latest version → `arduino-sensor-lab-php.zip`).
+1. Download: **[arduino-sensor-lab-php.zip](https://github.com/gjergjquni/arduino-sensor-lab/raw/main/download/arduino-sensor-lab-php.zip)**
+   (or on GitHub: the `download/` folder → `arduino-sensor-lab-php.zip` → the **Download raw file** button).
 2. Go on to [step D](#d-upload-to-cpanel).
 
-> ℹ️ GitHub's green **Code → Download ZIP** button downloads the **source code**, not the ready website. Don't upload that to the server. Use `arduino-sensor-lab-php.zip` from *Releases*, or build it yourself with Way 2.
+> ℹ️ GitHub's green **Code → Download ZIP** button downloads the **source code**, not the ready website. Don't upload that to the server. Use `arduino-sensor-lab-php.zip` from the `download/` folder, or build it yourself with Way 2.
 
 **Way 2: clone the repository and build it yourself** (for the full code, or to change something)
 

@@ -27,3 +27,6 @@ deploy-zip/
 *.sw?
 
 *.tsbuildinfo
+
+# The ready-to-install ZIP for the professor (rebuild with: npm run zip, then copy it here)
+!download/arduino-sensor-lab-php.zip
